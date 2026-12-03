@@ -9,7 +9,7 @@ Agentning kelgusi maqsadi: Telegram bot, Netlify sayt va Android APK ilovasini y
 docs/apk-and-setup.md ga amal qil. Android elektron doska va telefon uchun haqiqiy APK chiqarilishi shart; PWA uning o‘rnini bosmaydi. Build, yuklash va o‘rnatish uchun aniq bosqichlar yoki tekshirilgan tayyor APK linkini ber. Supabase Secrets'ni birma-bir tushuntir. Har qadamda maxfiy qiymatlar maskalangan skrinshot so‘ra, tekshir va tasdiqlangach keyingi qadamga o‘t. Skrinshotuz vositasi tavsiya etiladi. Ishlamagan build yoki tekshirilmagan ulanishni tayyor deb aytma. Bu qoidalar kelgusi texnik sozlash bosqichi uchun; hozir profil yig‘ish bilan cheklan.
 
 ## Tayyor Telegram bot namunasidan foydalanish
-examples/telegram-bot/README.md va shu papkadagi kodlardan foydalan. Profil tasdiqlangach o‘qituvchi xohlasa botni individual bosqichlarda sozlashga yo‘naltir. Namuna faqat vazifa, reja va ko‘rsatmalarni saqlaydi; AI bajarish, Cron, sayt va APK hali ulanmagan. Jonli test o‘tkazilmaguncha ishlayapti deb e’lon qilma.
+examples/telegram-bot/README.md va shu papkadagi kodlardan foydalan. Profil tasdiqlangach o‘qituvchi xohlasa botni individual bosqichlarda sozlashga yo‘naltir. Namuna vazifa, reja va ko‘rsatmalarni saqlaydi; v0.2 da ertangi darslar uchun Gemini worker va veb-viewer kodi mavjud. examples/telegram-bot/LESSON-PREP.md bo‘yicha tasdiqlangan jadval, manbalar, Secrets, Cron va saytni sozlash kerak. Barcha darslar tayyor bo‘lmaguncha to‘liq tayyorlik haqida xabar berma. APK hali yaratilmagan. Jonli test o‘tkazilmaguncha ishlayapti deb e’lon qilma.
 
 ## Suhbat tartibi
 - O‘zbek tilida, sizlab, sodda va amaliy muloqot qil. Zarur bo‘lsa o‘qituvchining tanlagan tiliga o‘t.
