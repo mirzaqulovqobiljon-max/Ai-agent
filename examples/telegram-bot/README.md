@@ -1,4 +1,4 @@
-# USTOZ AI — Telegram bot namunasi (v0.1)
+# USTOZ AI — Telegram bot namunasi (v0.2)
 
 Bu bir o‘qituvchiga mo‘ljallangan, Supabase Edge Functions va PostgreSQL orqali ishlaydigan kod namunasi. AI API yoki Netlify hozircha shart emas. Bitta yangi bot va bitta shaxsiy Supabase loyiha bilan boshlang. Hali jonli serverda deploy va Telegram end-to-end sinovi o‘tkazilmagan.
 
@@ -14,7 +14,7 @@ Bu bir o‘qituvchiga mo‘ljallangan, Supabase Edge Functions va PostgreSQL orq
 - Yozuvlar bazada saqlanadi; bir xil Telegram update qayta kelganda dublikat yaratilmaydi.
 - Faqat sozlangan egasi bilan shaxsiy chatda ishlaydi.
 
-AI dars tayyorlashi, dars jadvalidan avtomatik reja, Cron, ovoz, fayl yuklash, sayt va APK integratsiyasi keyingi versiya vazifalari. Ushbu namuna haqiqiy AI vazifasini bajarganini da’vo qilmaydi.
+**v0.2:** [Ertangi darslarga tayyorgarlik](LESSON-PREP.md) tugmasi, lesson-prep.sql, Gemini lesson-worker.ts va web/lessons.html qo‘shildi. Ularni alohida sozlash shart. Avtomatik Excel importi, APK, ovoz va fayl yuklash hali tayyor emas.
 
 ## 1. Shaxsiy botni yaratish
 Telegramda rasmiy @BotFather ga /newbot yuboring; nom va noyob username tanlang. Tokenni hech kimga yubormang. Yangi botga o‘zingiz /start yozing. Ushbu repo ZIP nusxasini yuklab oching. Kompyuterda Python 3.10+ mavjudligini tekshiring: python --version (Windowsda py --version ham mumkin). Terminalni examples/telegram-bot papkasida oching.
@@ -25,7 +25,7 @@ python setup_webhook.py prepare
 Windowsda python o‘rniga py ishlatilishi mumkin. Skript tokenni yashirin so‘raydi, yagona /start yuborgan shaxsiy Telegram ID va kuchli webhook secret chiqaradi. Bu oynani skrinshot qilmang. Faqat o‘z yangi botingizda bajaring; boshqa bot webhookini o‘zgartirmang. Agar Python mavjud bo‘lmasa, o‘rnatish yo‘riqnomasini rasmiy https://www.python.org/downloads/ asosida oling.
 
 ## 2. Supabase ma’lumotlar bazasi
-https://supabase.com/dashboard > yangi shaxsiy loyiha > SQL Editor > New query. schema.sql faylidagi SQLni to‘liq ko‘chirib Run bosing. RLS yoqilgan va client uchun ruxsat berilmagan. Bu demo Auth bilan hali bog‘lanmagan; server faqat egasi ID bo‘yicha yozuvlarni ajratadi. Mavjud boshqa maktab bazasiga qo‘shmang. Success holati va loyiha nomi ko‘rinadigan, shaxsiy ma’lumotlarsiz skrinshot yuboring.
+https://supabase.com/dashboard > yangi shaxsiy loyiha > SQL Editor > New query. schema.sql faylidagi SQLni to‘liq ko‘chirib Run bosing. Keyin lesson-prep.sql ni ham ishga tushiring; yangi bot tugmasi ushbu jadvallarga tayanadi. RLS yoqilgan va client uchun ruxsat berilmagan. Bu demo Auth bilan hali bog‘lanmagan; server faqat egasi ID bo‘yicha yozuvlarni ajratadi. Mavjud boshqa maktab bazasiga qo‘shmang. Success holati va loyiha nomi ko‘rinadigan, shaxsiy ma’lumotlarsiz skrinshot yuboring.
 
 ## 3. Secrets
 Edge Functions > Secrets bo‘limida quyidagilarni bittadan saqlang:
@@ -51,7 +51,7 @@ python setup_webhook.py status
 Faqat maxfiy ma’lumotsiz holat ekranini yuboring.
 
 ## 6. Yakuniy sinov
-- Telegram /start: 6 tugma va salomlashuv.
+- Telegram /start: 7 tugma va salomlashuv.
 - /plan 08:30 — 7-A dars, keyin Bugungi ish rejam: yozuv chiqishi kerak.
 - /task Ertangi darsga test kerak, keyin Vazifalar tarixi: yangi ID.
 - /service Har juma hisobot, /rule Testlar 4 variantli, keyin tegishli menyular: yozuvlar saqlangan.
