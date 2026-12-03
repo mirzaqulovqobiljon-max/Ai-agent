@@ -5,7 +5,9 @@ Bu repozitoriy har bir o‘qituvchi o‘z faniga, maktabiga, ish rejasiga va dar
 **Holat: 1-bosqich — o‘qituvchidan zarur ma’lumotlarni yig‘ish va tasdiqlash.** Bu hali ishga tushirilgan veb-ilova yoki avtomatik agent emas. Keyingi funksiyalar alohida kelishiladi.
 
 ## Yagona agent — bot, sayt va ilova
-Maqsad: o‘qituvchi uyda Telegram bot orqali topshiriq beradi; agent tayyorlagan dars materiallari yagona Supabase bazasiga saqlanadi; maktabda elektron doskaga mos ilovadan ochib dars o‘tadi. Netlify sayti orqali materiallar va rejalarni boshqaradi. GitHub kodlarni saqlaydi, ChatGPT ruxsatli GitHub, Supabase va Netlify plaginlari orqali ishlab chiqishga yordam beradi. Hozir bular rejalashtirilgan maqsadlar, ishlaydigan integratsiya emas.
+Maqsad: o‘qituvchi uyda Telegram bot orqali topshiriq beradi; agent tayyorlagan dars materiallari yagona Supabase bazasiga saqlanadi; maktabda Android elektron doskaga o‘rnatiladigan APK ilovasidan ochib dars o‘tadi. Netlify sayti orqali materiallar va rejalarni boshqaradi. GitHub kodlarni saqlaydi, ChatGPT ruxsatli GitHub, Supabase va Netlify plaginlari orqali ishlab chiqishga yordam beradi. Hozir bular rejalashtirilgan maqsadlar, ishlaydigan integratsiya emas.
+
+**Majburiy talab:** haqiqiy Android APK, tekshirilgan yuklab olish havolasi yoki har bir build/yuklash qadami; Supabase Secrets va barcha sozlash bosqichlari uchun skrinshot orqali individual tekshiruv. [APK va sozlash yo‘riqnomasi](docs/apk-and-setup.md). Hozircha APK chiqarilmagan.
 
 ## O‘qituvchi qanday boshlaydi?
 1. Repozitoriydan nusxa oling (Fork, ZIP yoki shaxsiy private repo).
@@ -19,6 +21,7 @@ Maqsad: o‘qituvchi uyda Telegram bot orqali topshiriq beradi; agent tayyorlaga
 - [AGENTS.md](AGENTS.md) — barcha AI yordamchilar uchun doimiy ishlash qoidalari.
 - [START.md](START.md) — ishga tushirish prompti.
 - [docs/onboarding.md](docs/onboarding.md) — savolnoma, fayllar, tekshirish va yakuniy natija.
+- [docs/apk-and-setup.md](docs/apk-and-setup.md) — APK yig‘ish, yuklash, o‘rnatish, Secrets va skrinshotli tekshiruv.
 - [docs/integrations.md](docs/integrations.md) — hisoblarni ulash tavsiyalari, yagona arxitektura va elektron doska ssenariysi.
 - [docs/roadmap.md](docs/roadmap.md) — bugungi muhokama asosidagi kelgusi imkoniyatlar; hozircha faollashtirilmaydi.
 
