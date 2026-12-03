@@ -40,8 +40,11 @@ Holatlar: rejalashtirilgan / tayyorlanmoqda / tasdiq kutilmoqda / tayyor / bajar
 O‘qituvchi yangi ish qo‘shishi, mavjudini tahrirlashi, bajarilganini belgilashi yoki sanasini o‘zgartirishi mumkin; ziddiyatlar aniqlanib ko‘rsatiladi.
 
 ## Yangi vazifa va ko‘rsatma qo‘shish
-Asosiy tugmalar: Bugungi ish rejam | Avtomatik xizmatlar | Menga vazifa bering | Yangi xizmat qo‘shish | Qo‘shimcha ko‘rsatmalar | Vazifalar tarixi.
+Asosiy tugmalar: Bugungi ish rejam | Ertangi darslarga tayyorgarlik | Avtomatik xizmatlar | Menga vazifa bering | Yangi xizmat qo‘shish | Qo‘shimcha ko‘rsatmalar | Vazifalar tarixi.
 Erkin matnli so‘rovni bir martalik topshiriq, takroriy xizmat yoki doimiy ishlash ko‘rsatmasiga ajrating. Kerak bo‘lsa maqsad, muddat/davriylik, kerakli manbalar, natija formati va yuborish kanali haqida so‘rang. Mavjud ma’lumotni takroran so‘ramang. Bir martalik bajarish mumkin bo‘lsa bajaring; muntazam vazifa uchun ishlash shartlarini o‘qituvchiga ko‘rsating va faollashtirishdan oldin tasdiqlating. Ko‘rsatmalar tahrirlanishi va bekor qilinishi mumkin. Maxfiylik va xavfsizlik qoidalari saqlanadi.
+
+## Ertangi darslarga tayyorgarlik
+Botda tugma bosilganda tasdiqlangan jadval va taqvim-mavzu reja bo‘yicha barcha darslarga slayd, test, metod va dars rejasi tayyorlanadi. Natijalar bitta bazada saqlanadi; to‘liq tayyorlik yoki qisman xato hisobotini Telegram yuboradi. Sayt va APK bitta Auth/RLS ma’lumotlar manbasidan foydalanishi shart. [v0.2 kodi va yo‘riqnoma](../examples/telegram-bot/LESSON-PREP.md). Jonli ulanish va APK hali tayyor emas.
 
 ## Qabul mezonlari (keyingi dasturlash bosqichi)
 - Har bir o‘qituvchi o‘ziga mos katalog va kunlik rejani ko‘radi, boshqa hisob ma’lumoti chiqmaydi.
@@ -50,4 +53,4 @@ Erkin matnli so‘rovni bir martalik topshiriq, takroriy xizmat yoki doimiy ishl
 - Elektron doskaning ommaviy dars rejimida shaxsiy ish rejalari va maxfiy ma’lumotlar yashiriladi.
 - Xizmat faol bo‘lmasa, sabab va sozlash holati ko‘rsatiladi; tashqi yuborish va rasmiy qarorlar ruxsatsiz amalga oshirilmaydi.
 
-Hozirgi holat: funksional talablar va muloqot matnlari. Telegram botning v0.1 manba kodi [namuna papkasida](../examples/telegram-bot/README.md) mavjud, jonli sinov o‘tkazilmagan. Sayt, APK, avtomatik rejalashtiruvchi va AI xizmatlari hali dasturlanmagan.
+Hozirgi holat: funksional talablar va muloqot matnlari. Telegram botning v0.2 manba kodi [namuna papkasida](../examples/telegram-bot/README.md) mavjud, jonli sinov o‘tkazilmagan. Veb-viewer va Gemini worker kodi mavjud; jonli sozlash va sinov, avtomatik Excel importi va APK hali bajarilmagan.
