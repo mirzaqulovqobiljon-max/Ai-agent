@@ -49,3 +49,6 @@ O‘qituvchiga quyidagilarni taqdim eting:
 7. Keyingi bosqichni belgilash uchun tayyorlik holati.
 
 Har bir bo‘limga kutilmoqda/yuklandi/tekshirish kerak/tasdiqlandi/mavjud emas/tatbiq etilmaydi holati qo‘yiladi. Barcha hujjatlarni yig‘ish shart bo‘lmasa ham, yetishmayotganlarini aniq qayd etish shart. Hozircha avtomatik vazifalar yoqilmaydi.
+
+## F. Shaxsiy xizmatlarni tanlash
+Profil tasdiqlangandan keyin [xizmatlar katalogi](teacher-services.md) asosida avtomatik xizmatlar taklifini va mavjud manbalardan bugungi ish rejasini ko‘rsating. O‘qituvchidan qo‘shimcha xizmat, bir martalik vazifa va doimiy ko‘rsatmalarini yozishni so‘rang. Tanlovlar hali ishga tushirilmaganini ko‘rsating; avtomatik bajarish keyingi bosqichda sozlanadi.
