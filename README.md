@@ -9,6 +9,9 @@ Maqsad: o‘qituvchi uyda Telegram bot orqali topshiriq beradi; agent tayyorlaga
 
 **Majburiy talab:** haqiqiy Android APK, tekshirilgan yuklab olish havolasi yoki har bir build/yuklash qadami; Supabase Secrets va barcha sozlash bosqichlari uchun skrinshot orqali individual tekshiruv. [APK va sozlash yo‘riqnomasi](docs/apk-and-setup.md). Hozircha APK chiqarilmagan.
 
+## Shaxsiy xizmatlar va kunlik ish rejasi
+Profil tasdiqlangach, o‘qituvchiga avtomatik xizmatlar taklifi, bugungi ish rejasi, “Menga vazifa bering”, “Yangi xizmat qo‘shish” va “Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing” bo‘limlari ko‘rsatiladi. Har bir xizmat o‘qituvchining ehtiyojiga moslashtiriladi; faollashtirish keyingi texnik bosqichda tasdiqlanadi. [Xizmatlar talablari](docs/teacher-services.md).
+
 ## O‘qituvchi qanday boshlaydi?
 1. Repozitoriydan nusxa oling (Fork, ZIP yoki shaxsiy private repo).
 2. ChatGPT, Claude yoki boshqa fayl o‘qiy oladigan AI yordamchida yangi loyiha/suhbat oching.
@@ -23,6 +26,7 @@ Maqsad: o‘qituvchi uyda Telegram bot orqali topshiriq beradi; agent tayyorlaga
 - [docs/onboarding.md](docs/onboarding.md) — savolnoma, fayllar, tekshirish va yakuniy natija.
 - [docs/apk-and-setup.md](docs/apk-and-setup.md) — APK yig‘ish, yuklash, o‘rnatish, Secrets va skrinshotli tekshiruv.
 - [docs/integrations.md](docs/integrations.md) — hisoblarni ulash tavsiyalari, yagona arxitektura va elektron doska ssenariysi.
+- [docs/teacher-services.md](docs/teacher-services.md) — xizmatlar katalogi, kunlik reja, yangi vazifalar va ko‘rsatmalar.
 - [docs/roadmap.md](docs/roadmap.md) — bugungi muhokama asosidagi kelgusi imkoniyatlar; hozircha faollashtirilmaydi.
 
 ## Xavfsizlik
