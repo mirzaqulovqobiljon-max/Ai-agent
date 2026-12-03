@@ -19,6 +19,11 @@ Quyidagilar faqat oldingi suhbatlarda muhokama qilingan g‘oyalar, tasdiqlangan
 - Har bir o‘qituvchi uchun mustaqil agent va umumiy darsliklar katalogi.
 - Aniq vazifalar, qoidalar, vaqt, ruxsatlar va test mezonlari keyin yoziladi.
 
+## O‘qituvchi uchun shaxsiy boshqaruv
+- Majburiy ekranlar: bugungi ish rejam, avtomatik xizmatlar, menga vazifa bering, yangi xizmat qo‘shish, qo‘shimcha ko‘rsatmalar, vazifalar tarixi.
+- Xizmatlar tanlanadi, tahrirlanadi va to‘xtatiladi; har birining holati ko‘rsatiladi. Kunlik reja faqat tasdiqlangan manbalardan tuziladi.
+- [Batafsil xizmatlar va muloqot matnlari](teacher-services.md). Hozircha funksional talablar, dastur hali yaratilmagan.
+
 ## Texnik yo‘nalish (taklif)
 - Supabase Auth: Google OAuth; Database: profil, jadval, rejalar, agent sozlamalari; Storage: private fayllar; RLS va saqlash siyosatlari.
 - Edge Functions: server tomonda AI API chaqiruvi; Cron: tasdiqlangan takroriy ishlar (keyin).
