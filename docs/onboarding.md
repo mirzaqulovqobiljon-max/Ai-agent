@@ -27,6 +27,8 @@ O‘qituvchi ko‘p fan yoki sinfda ishlasa, har birini alohida yozing.
 ## C.1. Texnik tayyorgarlik
 O‘qituvchidan so‘rang: GitHub akkaunti va agent repozitoriysi bormi; Supabase va Netlify akkaunti/loyihasi bormi; ChatGPT'da tegishli plaginlar ko‘rinadimi va ruxsat berilganmi; Telegram akkaunti va shaxsiy bot mavjudmi; elektron doska Android, Windows yoki boshqa tizimdami; brauzer, sensorli ekran, internet va o‘rnatish ruxsati bormi; dars materiallarini offline ishlatish kerakmi. Ulanishlar uchun docs/integrations.md dan foydalaning. Hisob bo‘lmasa yaratish bo‘yicha tavsiya bering, maxfiy kalit/parolni chat orqali so‘ramang. Bu bosqichda faqat tayyorgarlik holatini qayd eting.
 
+Android APK uchun doska modeli va Android versiyasi, ilova o‘rnatish ruxsati va GitHub Actions'dan foydalanish imkoniyatini ham so‘rang. APK majburiy, Windows uchun veb-sayt muqobil. Texnik sozlash bosqichida docs/apk-and-setup.md bo‘yicha har qadamda maxfiy qiymatlari yopilgan skrinshotni tekshiring. Hozircha texnik tayyorgarlikni qayd etish bilan cheklaning.
+
 ## D. Tekshirish
 - Suratdagi matnni o‘qiganda noaniq kataklarni belgilash.
 - Dars jadvali bilan taqvim-mavzu reja mosligini tekshirish: fan, sinf, sana, dars raqami, smena.
