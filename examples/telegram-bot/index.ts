@@ -1,11 +1,11 @@
 // @ts-nocheck
 // Personal Telegram bot demo, one authorized owner; no external dependencies.
 // Deploy with verify_jwt=false ONLY for this webhook; secret header is checked below.
-const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi"];
+const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik"];
 function parse(text){
  const t=text.trim();
  const labels=["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi"];
- const actions=["today","services","taskhelp","servicehelp","rules","tasks"];
+ const actions=["today","services","taskhelp","servicehelp","rules","tasks","prepare"];
  if(labels.includes(t)) return {action:actions[labels.indexOf(t)]};
  if(!t)return {action:"help"};
  if(!t.startsWith("/"))return {action:"add",kind:"task",body:t};
@@ -15,13 +15,37 @@ function parse(text){
  const kinds={task:"task",plan:"plan",service:"service",rule:"rule"};
  if(Object.hasOwn(kinds,cmd))return body?{action:"add",kind:kinds[cmd],body}:{action:cmd+"help"};
  if(cmd==="done")return /^\d{1,15}$/.test(body)?{action:"done",id:body}:{action:"donehelp"};
- if(["start","help","today","services","rules","tasks"].includes(cmd))return {action:cmd};
+ if(["start","help","today","services","rules","tasks","prepare"].includes(cmd))return {action:cmd};
  return {action:"help"};
 }
 const catalog = ["Kunlik ish rejasi", "Ertangi darslarni tayyorlash", "Test va taqdimot", "BSB/CHSB eslatmalari", "Haftalik hisobot", "Attestatsiya mashg‘ulotlari"];
-const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]]],resize_keyboard:true};
+const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]]],resize_keyboard:true};
 const instructions = "Vazifa yozing yoki /task matn yuboring. /plan matn — bugungi rejaga qo‘shish. /service matn — yangi xizmat taklifi. /rule matn — qo‘shimcha ko‘rsatma. /done ID — vazifa/reja bajarildi. /today /tasks /services /rules — ro‘yxatlar.";
 function day(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function tomorrow(){
+ const d=new Date(day()+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);
+}
+async function table(c,name,query="",method="GET",body,prefer="return=representation"){
+ const r=await fetch(c.url+"/rest/v1/"+name+query,{method,headers:{apikey:c.key,Authorization:"Bearer "+c.key,"Content-Type":"application/json",Prefer:prefer},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ if(!r.ok)throw Error("lesson database "+r.status);
+ return r.status===204||prefer.includes("return=minimal")?[]:await r.json();
+}
+async function prepare(c){
+ const date=tomorrow(), filter="?owner_id=eq."+c.owner+"&lesson_date=eq."+date;
+ const days=await table(c,"ustoz_lesson_days",filter+"&select=confirmed,expected_count");
+ if(!days[0]?.confirmed)return "Ertangi ("+date+") dars jadvali va taqvim-mavzu reja hali to‘liq tasdiqlanmagan. Avval rejangizni kiriting va tasdiqlang.";
+ const lessons=await table(c,"ustoz_lessons",filter+"&order=period.asc&limit=13");
+ if(lessons.length!==days[0].expected_count)return "Darslar soni tasdiqlangan rejaga mos emas. Rejani tekshiring.";
+ if(!lessons.length)return "Ertaga tasdiqlangan reja bo‘yicha dars yo‘q.";
+ if(lessons.some(l=>!l.topic.trim()||!l.source_excerpt.trim()))return "Kamida bitta darsning mavzusi yoki darslik manbasi yetishmaydi. Avval to‘ldiring.";
+ const rules=await list(c,"rule");
+ const jobs=lessons.map(l=>({owner_id:Number(c.owner),lesson_date:date,lesson_id:l.id,input:{period:l.period,class_name:l.class_name,subject:l.subject,topic:l.topic,source_excerpt:l.source_excerpt,rules:rules.map(x=>x.body)}}));
+ await table(c,"ustoz_lesson_jobs","?on_conflict=owner_id,lesson_date,lesson_id","POST",jobs,"resolution=ignore-duplicates,return=minimal");
+ const existing=await table(c,"ustoz_lesson_jobs",filter+"&select=status");
+ const ready=existing.filter(j=>j.status==="ready").length;
+ const errors=existing.filter(j=>j.status==="error").length;
+ return "📚 Ertangi darslarga tayyorgarlik — "+date+"\n"+lessons.map(l=>l.period+"-soat: "+l.class_name+" | "+l.subject+" | "+l.topic).join("\n")+"\n\n"+ready+"/"+lessons.length+" dars materiali tayyor. "+(errors?"Xatolik: "+errors+". ":"")+"Qolganlari navbatga qo‘yildi. AI worker va jadval sozlangan bo‘lsa, natija yakunida xabar keladi. Tayyor materiallar o‘qituvchi tekshiruvidan o‘tishi kerak.";
+}
 function config(){
  const token=Deno.env.get("TELEGRAM_BOT_TOKEN")||"";
  const owner=Deno.env.get("TELEGRAM_OWNER_ID")||"";
@@ -49,7 +73,8 @@ async function list(c,kind,extra=""){
 }
 async function reply(c,p,update){
  switch(p.action){
- case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nAvtomatik AI bajarish hali ulanmagan.";
+ case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nErtangi darslarga tayyorgarlik uchun AI worker alohida sozlanadi.";
+ case "prepare":return await prepare(c);
  case "today":return "📅 Bugungi ish rejam — "+day()+"\n"+rowsText(await list(c,"plan","&plan_date=eq."+day()))+"\n\n/plan 08:30 — 7-A dars kabi yozing. Hozir jadvaldan avtomatik olinmaydi.";
  case "services":return "⚙️ Sizga taqdim etiladigan avtomatik xizmatlar (taklif, faol emas):\n"+catalog.map(x=>"• "+x).join("\n")+"\n\nSiz qo‘shgan takliflar:\n"+rowsText(await list(c,"service"))+"\n\nYangi xizmat: /service matn";
  case "tasks":return "📋 So‘nggi 15 vazifa:\n"+rowsText(await list(c,"task"))+"\n\n/done ID — bajarilganini belgilang.";
