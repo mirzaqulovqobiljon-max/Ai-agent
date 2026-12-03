@@ -9,7 +9,10 @@ Yagona ekotizim maqsadi: uyda Telegram botdan vazifa berish, veb-saytdan boshqar
 - Universal, boshqa o‘qituvchilar nusxalashi mumkin bo‘lgan onboarding.
 - Ma’lumotlarni yig‘ish, tasdiqlash va yetishmayotganlarini aniqlash.
 - Seminar uchun namoyish: bir o‘qituvchi o‘z AI loyihasiga ko‘rsatmalarni yuklaydi, agent navbat bilan savol beradi.
-- Holat: repo hujjatlari; dasturiy integratsiya hali bajarilmagan.
+- Holat: repo hujjatlari va Telegram bot v0.1 manba kodi; jonli deploy va integratsiya hali bajarilmagan.
+
+## Telegram bot v0.1 — boshlang‘ich kod
+[Yo‘riqnoma va kod](../examples/telegram-bot/README.md): shaxsiy bot webhook, Supabase SQL, vazifalarni va rejalarni saqlash, xizmatlar taklifi va qo‘shimcha ko‘rsatmalar. Bu bot namunasi avtomatik AI xizmatlari emas; real serverda sinov keyin.
 
 ## 2-bosqich — keyin kelishiladi
 Quyidagilar faqat oldingi suhbatlarda muhokama qilingan g‘oyalar, tasdiqlangan funksiyalar yoki ishga tushirilgan xizmatlar emas:
