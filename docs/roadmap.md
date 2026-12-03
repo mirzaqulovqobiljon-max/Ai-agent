@@ -3,6 +3,8 @@
 ## Maqsad
 Chatdan shaxsiy AI yordamchiga o‘tish: o‘qituvchi vaqtini asosan ta’lim va tarbiyaga ajratadi, takroriy ishlar AI yordamida yengillashadi. Yakuniy pedagogik qaror va rasmiy tasdiq ustozda qoladi.
 
+Yagona ekotizim maqsadi: uyda Telegram botdan vazifa berish, veb-saytdan boshqarish, maktabda elektron doska ilovasida tayyor darsni ochish. Uch interfeys bir xil shaxsiy ma’lumotlar, fayllar va vazifalar holatidan foydalanadi. ChatGPT GitHub, Supabase va Netlify plaginlari orqali ruxsatli ishlab chiqish yordamchisi sifatida ishlatiladi. [Ulanish tavsiyalari va arxitektura](integrations.md).
+
 ## 1-bosqich — joriy
 - Universal, boshqa o‘qituvchilar nusxalashi mumkin bo‘lgan onboarding.
 - Ma’lumotlarni yig‘ish, tasdiqlash va yetishmayotganlarini aniqlash.
@@ -21,7 +23,7 @@ Quyidagilar faqat oldingi suhbatlarda muhokama qilingan g‘oyalar, tasdiqlangan
 - Supabase Auth: Google OAuth; Database: profil, jadval, rejalar, agent sozlamalari; Storage: private fayllar; RLS va saqlash siyosatlari.
 - Edge Functions: server tomonda AI API chaqiruvi; Cron: tasdiqlangan takroriy ishlar (keyin).
 - Gemini/OpenAI/Claude API: model tanlovi keyin. Kalitlar faqat server secrets ichida.
-- Netlify: ixtiyoriy veb-interfeys; Telegram Bot API: ixtiyoriy boshqaruv va xabarlar.
+- Netlify: veb-boshqaruv paneli; Telegram Bot API: uyda topshiriq berish va natijalar; elektron doska: dars rejimi, dastlab PWA taklif qilinadi, zarur bo‘lsa native ilova. Uch interfeys yagona backend va Auth profiliga ulanadi. Aniq texnik variant keyin tasdiqlanadi.
 - Kitoblar: PDF matn ajratish, kerak bo‘lsa OCR, qismlarga bo‘lish, sahifa metama’lumoti, RAG va pgvector; fayl va vektor xotirasi alohida limitlanadi. Joriy tariflarni ishga tushirishdan oldin tekshirish kerak.
 - Gmail/Drive/Calendar: har biri uchun alohida zarur OAuth ruxsati, rozilikni qaytarib olish imkoniyati.
 - Ma’lumotlar eksporti va o‘chirish, anonimlashtirish, foydalanuvchilarni ajratish, xatolar tarixi va tasdiqlash mexanizmi.
