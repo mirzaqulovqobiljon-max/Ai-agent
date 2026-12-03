@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USTOZ AI — Darslar</title><style>
+body{font:18px system-ui,sans-serif;background:#0b1422;color:#e6efff;max-width:1100px;margin:auto;padding:24px}button,input{font:inherit;padding:12px;border-radius:9px;border:1px solid #63738c;margin:4px}button{background:#d5f5ed;color:#073d34;cursor:pointer}section,article{background:#152339;padding:18px;border-radius:12px;margin:16px 0}h1,h2{color:#7de7d8}p{white-space:pre-wrap}details{margin:12px 0}li{margin:8px 0}body.classroom #controls,body.classroom #status,body.classroom .private{display:none}#leave{display:none}body.classroom #leave{display:block}a{color:#7de7d8}
+</style></head><body><h1>USTOZ AI — Dars materiallari</h1><div id="controls"><button id="login">Google orqali kirish</button><button id="logout">Chiqish</button><label>Sana <input id="date" type="date"></label><button id="load">Darslarni ochish</button></div><p id="status"></p><button id="leave">Dars rejimidan chiqish</button><main id="results"></main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.49.4";
+// Only PUBLIC values. Never put service_role, AI keys, or bot token here.
+const URL_VALUE="YOUR_SUPABASE_PROJECT_URL";
+const PUBLISHABLE_KEY="YOUR_SUPABASE_PUBLISHABLE_KEY";
+const el=id=>document.getElementById(id), status=t=>el("status").textContent=t;
+const add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
+const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+const date=new URLSearchParams(location.search).get("date");el("date").value=/^\d{4}-\d{2}-\d{2}$/.test(date||"")?date:p.year+"-"+p.month+"-"+p.day;
+let sb;
+function exitClass(){document.body.classList.remove("classroom");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+el("leave").onclick=exitClass;
+async function load(){
+ el("results").replaceChildren();exitClass();
+ if(!sb)return;
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){status("Avval Google orqali kiring.");return}
+ const {data,error}=await sb.from("ustoz_lesson_jobs").select("lesson_id,input,status,materials").eq("lesson_date",el("date").value).order("lesson_id");
+ if(error){status("Darslar olinmadi. Hisob bog‘lanishi va RLS sozlamalarini tekshiring.");return}
+ status(data.length?data.length+" ta dars. AI materiallarini darsdan oldin tekshiring.":"Bu sanada materiallar yo‘q yoki hisob hali bog‘lanmagan.");
+ for(const row of data){
+ const section=document.createElement("section");el("results").append(section);
+ add(section,"h2",row.input.period+"-soat • "+row.input.class_name+" • "+row.input.topic);
+ if(row.status!=="ready"||!row.materials){add(section,"p","Holat: "+row.status);continue}
+ const m=row.materials, btn=add(section,"button","Dars rejimida ochish");btn.className="private";
+ btn.onclick=()=>{document.querySelectorAll("#results > section").forEach(x=>x.hidden=x!==section);document.body.classList.add("classroom");document.documentElement.requestFullscreen?.().catch(()=>{});};
+ add(section,"h3","Slaydlar");
+ const slides=document.createElement("article");section.append(slides);let i=0;
+ const title=add(slides,"h2",""),body=add(slides,"p",""),counter=add(slides,"p","");
+ const draw=()=>{title.textContent=m.slides[i].title;body.textContent=m.slides[i].body;counter.textContent=(i+1)+" / "+m.slides.length};draw();
+ add(slides,"button","← Oldingi").onclick=()=>{i=Math.max(0,i-1);draw()};add(slides,"button","Keyingi →").onclick=()=>{i=Math.min(m.slides.length-1,i+1);draw()};
+ add(section,"h3","Testlar");m.tests.forEach((t,j)=>{add(section,"h4",(j+1)+". "+t.question);const feedback=add(section,"p","");t.options.forEach((v,k)=>{add(section,"button",v).onclick=()=>feedback.textContent=(k===t.answer?"To‘g‘ri! ":"Qayta urinib ko‘ring. ")+(k===t.answer?t.explanation:"")});});
+ const methods=document.createElement("div");methods.className="private";section.append(methods);add(methods,"h3","Pedagogik metodlar");m.methods.forEach(x=>{add(methods,"h4",x.name);add(methods,"p",x.instructions)});add(methods,"h3","Dars rejasi");add(methods,"p",m.lesson_plan);
+ }
+}
+el("leave").onclick=()=>{exitClass();document.querySelectorAll("#results > section").forEach(x=>x.hidden=false)};
+if(URL_VALUE.startsWith("https://")&&!PUBLISHABLE_KEY.startsWith("YOUR_")){
+ sb=createClient(URL_VALUE,PUBLISHABLE_KEY,{auth:{flowType:"pkce"}});
+ el("login").onclick=async()=>{const redirectTo=location.origin+location.pathname+"?date="+el("date").value;const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo}});if(error)status("Kirishda xato.");};
+ el("logout").onclick=async()=>{const {error}=await sb.auth.signOut();el("results").replaceChildren();exitClass();status(error?"Chiqishda xato.":"Hisobdan chiqildi.");};
+ el("load").onclick=load;await load();
+}else status("Sozlash kerak: lessons.html ichida loyiha URL va public publishable keyni kiriting.");
+</script></body></html>
