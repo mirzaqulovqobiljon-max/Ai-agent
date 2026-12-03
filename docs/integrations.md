@@ -11,7 +11,7 @@ O‘qituvchi uyida Telegram botga topshiriq beradi, agent dars materiallarini ta
 5. Netlify: https://app.netlify.com da Add new project > Import a Git repository orqali shaxsiy GitHub repo bilan bog‘lang. Bu amal faqat sayt kodi, build va publish katalogi tayyor bo‘lgach ishlatiladi; hozirgi repo hujjatlardan iborat. Maxfiy kalitlarni frontend buildga kiritmang.
 6. Telegram: @BotFather orqali shaxsiy bot yarating. Bot tokenini faqat server secrets ichiga kiriting. Telegram foydalanuvchisini Supabase Auth profiliga bir martalik, qisqa muddatli bog‘lash kodi orqali ulang. Webhook maxfiy sarlavhasi tekshirilsin; takroriy update_id qayta vazifa yaratmasin.
 7. AI modeli: Gemini/OpenAI/Claude API modelini va xarajat limitini tanlang. API kaliti server secrets ichida bo‘ladi. ChatGPT hisobini ulash API krediti yoki obunasi mavjudligini anglatmaydi.
-8. Elektron doska: avval uning tizimini aniqlang (Android, Windows yoki brauzer). Tavsiya: dastlab sensorli doskaga mos, to‘liq ekranli, o‘rnatiladigan PWA; moslikni amalda tekshirib, zarurat bo‘lsa APK yoki Windows ilova keyin ishlab chiqiladi.
+8. Elektron doska: avval uning tizimini aniqlang (Android, Windows yoki brauzer). Majburiy: Android telefon va Android doska uchun sensorli, to‘liq ekranli haqiqiy APK. Windows uchun sayt muqobil; PWA APK o‘rnini bosmaydi. Android versiyasi va moslikni amalda tekshiring.
 
 Ulanish holatlari: ulanmagan / ruxsat kutilmoqda / ulangan va tekshirilgan / xato / tatbiq etilmaydi. Hozir faqat reja va tavsiyalar; haqiqiy hisoblar, kalitlar va deploylar yaratilmagan.
 
@@ -20,7 +20,7 @@ Ulanish holatlari: ulanmagan / ruxsat kutilmoqda / ulangan va tekshirilgan / xat
 flowchart TD
     T[Telegram bot] --> E[Supabase Edge Functions]
     W[Netlify veb-sayt] --> E
-    P[Elektron doska PWA yoki ilova] --> E
+    P[Android APK elektron doska] --> E
     E --> A[AI model API]
     E --> D[Supabase Database va Auth]
     E --> S[Private Storage]
@@ -42,6 +42,9 @@ Bot va ilova o‘rtasidagi sinxronizatsiya agent backend orqali; GitHub o‘qitu
 
 ## Birinchi sinov mezonlari (keyin)
 Bitta o‘qituvchi, bitta sinf, bitta test topshirig‘i: botdagi topshiriq va doskadagi material bir xil ID bilan ochilsin; sayt holatni ko‘rsatsin; boshqa hisob materialga kira olmasin; takroriy webhook dublikat yaratmasin; maxfiy ma’lumot doskada chiqmasin; xatoda soxta “tayyor” holati ko‘rsatilmasin.
+
+## Majburiy APK va skrinshotli sozlash
+Har bir o‘qituvchiga APK build, yuklash va o‘rnatish bosqichlari yoki tekshirilgan tayyor havola beriladi. Supabase Secrets va boshqa ulanishlar bitta-bitta tushuntiriladi; har qadamda maxfiy qiymatlari maskalangan skrinshot tekshiriladi. [APK va sozlash yo‘riqnomasi](apk-and-setup.md). Hozircha faqat talablar.
 
 ## Rasmiy qo‘llanmalar
 - ChatGPT GitHub: https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt
