@@ -50,4 +50,4 @@ Erkin matnli so‘rovni bir martalik topshiriq, takroriy xizmat yoki doimiy ishl
 - Elektron doskaning ommaviy dars rejimida shaxsiy ish rejalari va maxfiy ma’lumotlar yashiriladi.
 - Xizmat faol bo‘lmasa, sabab va sozlash holati ko‘rsatiladi; tashqi yuborish va rasmiy qarorlar ruxsatsiz amalga oshirilmaydi.
 
-Hozirgi holat: funksional talablar va muloqot matnlari. Bot, sayt, APK, rejalashtiruvchi va avtomatik xizmatlar hali dasturlanmagan.
+Hozirgi holat: funksional talablar va muloqot matnlari. Telegram botning v0.1 manba kodi [namuna papkasida](../examples/telegram-bot/README.md) mavjud, jonli sinov o‘tkazilmagan. Sayt, APK, avtomatik rejalashtiruvchi va AI xizmatlari hali dasturlanmagan.
