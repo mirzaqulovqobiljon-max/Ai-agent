@@ -2,7 +2,7 @@
 
 Bu repozitoriy har bir o‘qituvchi o‘z faniga, maktabiga, ish rejasiga va dars jadvaliga mos AI yordamchi yaratishi uchun mo‘ljallangan. U bitta shaxsga bog‘lanmagan.
 
-**Holat: 1-bosqich — o‘qituvchidan zarur ma’lumotlarni yig‘ish va tasdiqlash.** Bu hali ishga tushirilgan veb-ilova yoki avtomatik agent emas. Telegram botning v0.1 ishga tushirish namunasi kod shaklida mavjud, ammo jonli deploy sinovdan o‘tmagan. Keyingi funksiyalar alohida kelishiladi.
+**Holat: 1-bosqich — o‘qituvchidan zarur ma’lumotlarni yig‘ish va tasdiqlash.** Bu hali ishga tushirilgan veb-ilova yoki avtomatik agent emas. Telegram botning v0.2 ishga tushirish namunasi kod shaklida mavjud, ammo jonli deploy sinovdan o‘tmagan. Keyingi funksiyalar alohida kelishiladi.
 
 ## Yagona agent — bot, sayt va ilova
 Maqsad: o‘qituvchi uyda Telegram bot orqali topshiriq beradi; agent tayyorlagan dars materiallari yagona Supabase bazasiga saqlanadi; maktabda Android elektron doskaga o‘rnatiladigan APK ilovasidan ochib dars o‘tadi. Netlify sayti orqali materiallar va rejalarni boshqaradi. GitHub kodlarni saqlaydi, ChatGPT ruxsatli GitHub, Supabase va Netlify plaginlari orqali ishlab chiqishga yordam beradi. Hozir bular rejalashtirilgan maqsadlar, ishlaydigan integratsiya emas.
@@ -12,8 +12,8 @@ Maqsad: o‘qituvchi uyda Telegram bot orqali topshiriq beradi; agent tayyorlaga
 ## Shaxsiy xizmatlar va kunlik ish rejasi
 Profil tasdiqlangach, o‘qituvchiga avtomatik xizmatlar taklifi, bugungi ish rejasi, “Menga vazifa bering”, “Yangi xizmat qo‘shish” va “Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing” bo‘limlari ko‘rsatiladi. Har bir xizmat o‘qituvchining ehtiyojiga moslashtiriladi; faollashtirish keyingi texnik bosqichda tasdiqlanadi. [Xizmatlar talablari](docs/teacher-services.md).
 
-## Telegram bot namunasi — v0.1
-[Bot kodi va bosqichma-bosqich o‘rnatish yo‘riqnomasi](examples/telegram-bot/README.md). Kunlik rejaga qo‘lda yozuv kiritish, xizmat takliflari, yangi vazifa, qo‘shimcha ko‘rsatmalar va vazifalar tarixi. Supabase Edge Functions + PostgreSQL, bitta shaxsiy egaga mo‘ljallangan. AI material yaratish va avtomatlashtirish hali ulanmagan. Har bir ustoz o‘z yangi bot tokeni va Supabase loyihasini sozlaydi.
+## Telegram bot namunasi — v0.2
+[Bot kodi va bosqichma-bosqich o‘rnatish yo‘riqnomasi](examples/telegram-bot/README.md). Kunlik rejaga qo‘lda yozuv kiritish, xizmat takliflari, yangi vazifa, qo‘shimcha ko‘rsatmalar va vazifalar tarixi. Supabase Edge Functions + PostgreSQL, bitta shaxsiy egaga mo‘ljallangan. Ertangi darslarga tayyorgarlik tugmasi, tasdiqlangan jadval bo‘yicha Gemini worker va veb-viewer kodi qo‘shilgan. Jonli AI, Cron va Netlify integratsiyasi hali sinovdan o‘tmagan; APK hali yo‘q. [v0.2 sozlash yo‘riqnomasi](examples/telegram-bot/LESSON-PREP.md). Har bir ustoz o‘z yangi bot tokeni va Supabase loyihasini sozlaydi.
 
 ## O‘qituvchi qanday boshlaydi?
 1. Repozitoriydan nusxa oling (Fork, ZIP yoki shaxsiy private repo).
