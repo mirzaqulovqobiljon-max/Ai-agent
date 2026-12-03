@@ -27,6 +27,9 @@ Quyidagilar faqat oldingi suhbatlarda muhokama qilingan g‘oyalar, tasdiqlangan
 - Xizmatlar tanlanadi, tahrirlanadi va to‘xtatiladi; har birining holati ko‘rsatiladi. Kunlik reja faqat tasdiqlangan manbalardan tuziladi.
 - [Batafsil xizmatlar va muloqot matnlari](teacher-services.md). Hozircha funksional talablar, dastur hali yaratilmagan.
 
+## v0.2 — ertangi darslar
+Bot tugmasi, tasdiqlangan darslar navbati, Gemini orqali slayd/test/metod/dars rejasi, yakuniy Telegram hisoboti va Google loginli veb-viewer kodi. [Sozlash va testlar](../examples/telegram-bot/LESSON-PREP.md). Jonli deploy, Excel importi va APK integratsiyasi hali bajarilmagan.
+
 ## Texnik yo‘nalish (taklif)
 - Supabase Auth: Google OAuth; Database: profil, jadval, rejalar, agent sozlamalari; Storage: private fayllar; RLS va saqlash siyosatlari.
 - Edge Functions: server tomonda AI API chaqiruvi; Cron: tasdiqlangan takroriy ishlar (keyin).
