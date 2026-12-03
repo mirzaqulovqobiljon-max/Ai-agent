@@ -1,0 +1,46 @@
+# 1-bosqich: o‘qituvchi profilini shakllantirish
+
+## A. Shaxsiy profil
+Majburiy: F.I.Sh., Gmail manzili (faqat shaxsiy himoyalangan muhitda), viloyat, tuman, maktab, fan(lar), lavozim, dars beradigan sinflar, o‘quv yili, ta’lim tili. Agent nomi o‘qituvchi tomonidan tanlanadi.
+Ixtiyoriy: malaka toifasi, ish staji, sinf rahbarligi, metod birlashma, qo‘shimcha lavozimlar, to‘garaklar, attestatsiya maqsadi.
+Google akkauntiga haqiqiy ulanish keyingi bosqichda OAuth orqali qilinadi.
+
+## B. Hujjatlarni navbat bilan so‘rash
+| Hujjat | Format | Zarur ustunlar / ma’lumotlar |
+|---|---|---|
+| Dars jadvali | Excel yoki foto; Word/PDF ham mumkin | Hafta kuni, dars raqami, boshlanish/tugash, sinf, fan, smena |
+| Ish rejasi | Excel | Oylik, choraklik, mavjud bo‘lsa yillik; vazifa, muddat, davriylik, natija mezoni |
+| Dars beradigan sinflar ro‘yxati | Excel yoki Word | Sinf, guruh, fan, o‘quvchilar soni; ism-sharif odatda kerak emas |
+| Taqvim-mavzu reja | Excel | Sinf, fan, chorak, dars raqami, sana, mavzu, soat, dars turi |
+| BSB/CHSB rejasi | Excel yoki taqvim-mavzu reja tarkibida | Sinf, fan, nazorat turi, sana, mavzular, maksimal ball |
+| Darsliklar | PDF | Fan, sinf, nashr yili, til, kitob nomi |
+| Metodik qo‘llanmalar | PDF/Word | Fan, mavzu, manba |
+| Baholash mezonlari | Excel/PDF/Word | BSB/CHSB, ball va mezon |
+| Hujjat namunalari | Word/Excel | Bo‘sh, shaxsiy ma’lumotsiz hisobot va ish reja namunalari |
+
+Dars jadvali, ish rejasi, sinflar ro‘yxati va taqvim-mavzu reja asosiy manbalar. BSB/CHSB qo‘llanilmasa “tatbiq etilmaydi” belgisi qo‘yiladi. Qolganlarini mavjudligiga qarab yig‘ish mumkin. Fayllarni ommaviy GitHub'ga yuklamang.
+
+## C. Ish tartibi
+So‘rang: smena; ish kunlari; dam olish kunlari; qo‘ng‘iroq jadvali; chorak va ta’til sanalari; hisobot topshirish muddatlari; to‘garak va boshqa majburiyatlar; vaqt mintaqasi (O‘zbekiston uchun Asia/Tashkent, tasdiqlatish); bildirishnoma kanali va vaqti (ixtiyoriy); hujjat tili va kerakli format; foydalanadigan pedagogik usullar; shaxsiy maqsadlar.
+O‘qituvchi ko‘p fan yoki sinfda ishlasa, har birini alohida yozing.
+
+## D. Tekshirish
+- Suratdagi matnni o‘qiganda noaniq kataklarni belgilash.
+- Dars jadvali bilan taqvim-mavzu reja mosligini tekshirish: fan, sinf, sana, dars raqami, smena.
+- BSB/CHSB muddatlari va choraklar mosligini tekshirish; o‘zboshimchalik bilan ko‘chirmaslik.
+- Takroriy yoki ziddiyatli yozuvlarni ko‘rsatish, tasdiq olmasdan almashtirmaslik.
+- Ish rejalarini oylik/choraklik/yillik darajada ajratish; asl hujjat va versiyani belgilash.
+- Darsliklar katalogini tuzish; skanerlangan sahifalar uchun OCR zarurligini bildirish.
+- O‘quvchilar ro‘yxati shart emas, sinf va o‘quvchi soni bilan boshlash mumkin; shaxsiy o‘quvchi ma’lumotlarini faqat zarur va vakolatli ishlarda foydalanish.
+
+## E. Bosqich yakuni
+O‘qituvchiga quyidagilarni taqdim eting:
+1. Tasdiqlangan o‘qituvchi profili.
+2. Sinflar, fanlar va haftalik dars jadvali.
+3. Oylik/choraklik/yillik ish rejalarining katalogi.
+4. Dars mavzulari va sanalari, BSB/CHSB taqvimi.
+5. Kitoblar va metodik manbalar katalogi.
+6. Yetishmayotgan hujjatlar, ziddiyatlar va aniqlashtirishlar.
+7. Keyingi bosqichni belgilash uchun tayyorlik holati.
+
+Har bir bo‘limga kutilmoqda/yuklandi/tekshirish kerak/tasdiqlandi/mavjud emas/tatbiq etilmaydi holati qo‘yiladi. Barcha hujjatlarni yig‘ish shart bo‘lmasa ham, yetishmayotganlarini aniq qayd etish shart. Hozircha avtomatik vazifalar yoqilmaydi.
