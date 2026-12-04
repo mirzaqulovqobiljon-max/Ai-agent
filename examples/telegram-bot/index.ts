@@ -1,11 +1,11 @@
 // @ts-nocheck
 // Personal Telegram bot demo, one authorized owner; no external dependencies.
 // Deploy with verify_jwt=false ONLY for this webhook; secret header is checked below.
-const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik"];
+const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar"];
 function parse(text){
  const t=text.trim();
  const labels=MENU;
- const actions=["today","services","taskhelp","servicehelp","rules","tasks","prepare"];
+ const actions=["today","services","taskhelp","servicehelp","rules","tasks","prepare","library"];
  if(labels.includes(t)) return {action:actions[labels.indexOf(t)]};
  if(!t)return {action:"help"};
  if(!t.startsWith("/"))return {action:"add",kind:"task",body:t};
@@ -15,11 +15,11 @@ function parse(text){
  const kinds={task:"task",plan:"plan",service:"service",rule:"rule"};
  if(Object.hasOwn(kinds,cmd))return body?{action:"add",kind:kinds[cmd],body}:{action:cmd+"help"};
  if(cmd==="done")return /^\d{1,15}$/.test(body)?{action:"done",id:body}:{action:"donehelp"};
- if(["start","help","today","services","rules","tasks","prepare"].includes(cmd))return {action:cmd};
+ if(["start","help","today","services","rules","tasks","prepare","library"].includes(cmd))return {action:cmd};
  return {action:"help"};
 }
 const catalog = ["Kunlik ish rejasi", "Ertangi darslarni tayyorlash", "Test va taqdimot", "BSB/CHSB eslatmalari", "Haftalik hisobot", "Attestatsiya mashg‘ulotlari"];
-const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]]],resize_keyboard:true};
+const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[7]]],resize_keyboard:true};
 const instructions = "Vazifa yozing yoki /task matn yuboring. /plan matn — bugungi rejaga qo‘shish. /service matn — yangi xizmat taklifi. /rule matn — qo‘shimcha ko‘rsatma. /done ID — vazifa/reja bajarildi. /today /tasks /services /rules — ro‘yxatlar.";
 function day(){const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function tomorrow(){
@@ -37,7 +37,7 @@ async function prepare(c){
  const lessons=await table(c,"ustoz_lessons",filter+"&order=period.asc&limit=13");
  if(lessons.length!==days[0].expected_count)return "Darslar soni tasdiqlangan rejaga mos emas. Rejani tekshiring.";
  if(!lessons.length)return "Ertaga tasdiqlangan reja bo‘yicha dars yo‘q.";
- if(lessons.some(l=>!l.topic.trim()||!l.source_excerpt.trim()))return "Kamida bitta darsning mavzusi yoki darslik manbasi yetishmaydi. Avval to‘ldiring.";
+ if(lessons.some(l=>!l.topic.trim()))return "Kamida bitta darsning mavzusi yetishmaydi. Avval to‘ldiring.";
  const rules=await list(c,"rule");
  const jobs=lessons.map(l=>({owner_id:Number(c.owner),lesson_date:date,lesson_id:l.id,input:{period:l.period,class_name:l.class_name,subject:l.subject,topic:l.topic,source_excerpt:l.source_excerpt,rules:rules.map(x=>x.body)}}));
  await table(c,"ustoz_lesson_jobs","?on_conflict=owner_id,lesson_date,lesson_id","POST",jobs,"resolution=ignore-duplicates,return=minimal");
@@ -73,7 +73,8 @@ async function list(c,kind,extra=""){
 }
 async function reply(c,p,update){
  switch(p.action){
- case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nErtangi darslarga tayyorgarlik uchun AI worker alohida sozlanadi.";
+ case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Ertangi darslarga tayyorgarlik uchun AI worker alohida sozlanadi.";
+ case "library":return "Hurmatli ustoz! Iltimos, eMaktabdagi dars jadvalingizni (Excel, PDF yoki foto), dars mavzularini sanalari va sinflari bilan (Excel), elektron darsliklaringizni hamda metodik qo‘llanmalaringiz bo‘lsa, ularni PDF shaklida menga taqdim qiling. Shaxsiy yordamchingizning himoyalangan ChatGPT suhbatida fayllarni tekshirtiring. Agent tasdiqlangan jadval va kitoblarni Supabase kutubxonasiga import qilishda yordam beradi.\n\nYo‘riqnoma: https://github.com/mirzaqulovqobiljon-max/Ai-agent/blob/main/examples/telegram-bot/LIBRARY.md\n\nBotning o‘ziga fayl yuborish hali qo‘shilmagan. eMaktab login/parolini yubormang.";
  case "prepare":return await prepare(c);
  case "today":return "📅 Bugungi ish rejam — "+day()+"\n"+rowsText(await list(c,"plan","&plan_date=eq."+day()))+"\n\n/plan 08:30 — 7-A dars kabi yozing. Hozir jadvaldan avtomatik olinmaydi.";
  case "services":return "⚙️ Sizga taqdim etiladigan avtomatik xizmatlar (taklif, faol emas):\n"+catalog.map(x=>"• "+x).join("\n")+"\n\nSiz qo‘shgan takliflar:\n"+rowsText(await list(c,"service"))+"\n\nYangi xizmat: /service matn";
