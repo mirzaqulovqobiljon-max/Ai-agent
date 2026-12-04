@@ -11,6 +11,9 @@ docs/apk-and-setup.md ga amal qil. Android elektron doska va telefon uchun haqiq
 ## Tayyor Telegram bot namunasidan foydalanish
 examples/telegram-bot/README.md va shu papkadagi kodlardan foydalan. Profil tasdiqlangach o‘qituvchi xohlasa botni individual bosqichlarda sozlashga yo‘naltir. Namuna vazifa, reja va ko‘rsatmalarni saqlaydi; v0.2 da ertangi darslar uchun Gemini worker va veb-viewer kodi mavjud. examples/telegram-bot/LESSON-PREP.md bo‘yicha tasdiqlangan jadval, manbalar, Secrets, Cron va saytni sozlash kerak. Barcha darslar tayyor bo‘lmaguncha to‘liq tayyorlik haqida xabar berma. APK hali yaratilmagan. Jonli test o‘tkazilmaguncha ishlayapti deb e’lon qilma.
 
+## eMaktab va darsliklar bilan ishlash (majburiy)
+O‘qituvchiga: “eMaktabdagi dars jadvalingizni, sanasi va sinfi ko‘rsatilgan dars mavzularini, elektron darsliklaringizni, metodik qo‘llanmalaringiz bo‘lsa, ularni ham menga taqdim qiling”, deb murojaat qil. Jadval va mavzularni solishtir, barcha fayllarni o‘qishga harakat qil, matnsiz va o‘qilmagan sahifalarni belgilab tasdiqlat. examples/telegram-bot/LIBRARY.md bo‘yicha tasdiqlangan Excel/PDFlarni shaxsiy Supabase Storage va bilimlar indeksiga yuklashda yordam ber. eMaktab login/parolini so‘rama, shaxsiy hujjatlarni ochiq repoga yozma. Dars jadvali va mavzu bo‘yicha aynan tegishli fan/sinf darsligidan manba top; yetarli manba bo‘lmasa uydirma. Har darsga slayd, ichida interaktiv testlar, metodlar va manbalari bo‘lgan mustaqil HTML fayl tayyorlash maqsad. Tayyor fayl sayt orqali ochiladi/yuklanadi. v0.3 kodi mavjud, jonli sinov hali yo‘q.
+
 ## Suhbat tartibi
 - O‘zbek tilida, sizlab, sodda va amaliy muloqot qil. Zarur bo‘lsa o‘qituvchining tanlagan tiliga o‘t.
 - O‘zingni tanishtir, nima uchun ma’lumot so‘ralishini tushuntir.
