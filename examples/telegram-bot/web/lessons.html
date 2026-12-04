@@ -22,12 +22,17 @@ async function load(){
  const {data,error}=await sb.from("ustoz_lesson_jobs").select("lesson_id,input,status,materials").eq("lesson_date",el("date").value).order("lesson_id");
  if(error){status("Darslar olinmadi. Hisob bog‘lanishi va RLS sozlamalarini tekshiring.");return}
  status(data.length?data.length+" ta dars. AI materiallarini darsdan oldin tekshiring.":"Bu sanada materiallar yo‘q yoki hisob hali bog‘lanmagan.");
- for(const row of data){
+ for(const row of [...data].sort((a,b)=>a.input.period-b.input.period)){
  const section=document.createElement("section");el("results").append(section);
  add(section,"h2",row.input.period+"-soat • "+row.input.class_name+" • "+row.input.topic);
  if(row.status!=="ready"||!row.materials){add(section,"p","Holat: "+row.status);continue}
  const m=row.materials, btn=add(section,"button","Dars rejimida ochish");btn.className="private";
  btn.onclick=()=>{document.querySelectorAll("#results > section").forEach(x=>x.hidden=x!==section);document.body.classList.add("classroom");document.documentElement.requestFullscreen?.().catch(()=>{});};
+ if(typeof m.html==="string"&&m.html.startsWith("<!doctype html>")){
+ const download=add(section,"button","⬇ Tayyor HTML darsni yuklab olish");download.className="private";
+ download.onclick=()=>{const blob=new Blob([m.html],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ustoz-dars-"+el("date").value+"-"+row.input.period+".html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
+ }
+ if(Array.isArray(m.sources)){const refs=add(section,"details","");refs.className="private";add(refs,"summary","Darslik va metodik manbalar");m.sources.forEach(x=>add(refs,"p",x.title+(x.page_no?" — PDF sahifa "+x.page_no:"")));}
  add(section,"h3","Slaydlar");
  const slides=document.createElement("article");section.append(slides);let i=0;
  const title=add(slides,"h2",""),body=add(slides,"p",""),counter=add(slides,"p","");
