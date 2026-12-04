@@ -1,0 +1,23 @@
+{
+  "schedule": "tasdiqlangan-darslar.xlsx",
+  "archives": [
+    "dars-jadvali.xlsx",
+    "emaktab-mavzular.xlsx"
+  ],
+  "books": [
+    {
+      "file": "7-sinf-informatika.pdf",
+      "title": "7-sinf informatika darsligi",
+      "grade": 7,
+      "subject": "Informatika",
+      "kind": "textbook"
+    },
+    {
+      "file": "7-sinf-metodika.pdf",
+      "title": "7-sinf informatika metodik qo‘llanmasi",
+      "grade": 7,
+      "subject": "Informatika",
+      "kind": "methodology"
+    }
+  ]
+}
