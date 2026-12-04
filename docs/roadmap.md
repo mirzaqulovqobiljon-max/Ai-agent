@@ -30,6 +30,9 @@ Quyidagilar faqat oldingi suhbatlarda muhokama qilingan g‘oyalar, tasdiqlangan
 ## v0.2 — ertangi darslar
 Bot tugmasi, tasdiqlangan darslar navbati, Gemini orqali slayd/test/metod/dars rejasi, yakuniy Telegram hisoboti va Google loginli veb-viewer kodi. [Sozlash va testlar](../examples/telegram-bot/LESSON-PREP.md). Jonli deploy, Excel importi va APK integratsiyasi hali bajarilmagan.
 
+## v0.3 — eMaktab, kutubxona va HTML dars
+Dars jadvali, eMaktab sanali mavzulari, PDF kitoblar va metodik qo‘llanmalarni yig‘ish; tasdiqlangan Excel/PDF uchun private Storage import, sahifa indekslari va fan/sinf/mavzu bo‘yicha qidiruv; mustaqil HTML slayd/test/metodlar va sayt orqali yuklash kodi. [Kutubxona yo‘riqnomasi](../examples/telegram-bot/LIBRARY.md). Jonli eMaktab API, to‘liq OCR, semantik qidiruv, haqiqiy Supabase deploy va APK keyin.
+
 ## Texnik yo‘nalish (taklif)
 - Supabase Auth: Google OAuth; Database: profil, jadval, rejalar, agent sozlamalari; Storage: private fayllar; RLS va saqlash siyosatlari.
 - Edge Functions: server tomonda AI API chaqiruvi; Cron: tasdiqlangan takroriy ishlar (keyin).
