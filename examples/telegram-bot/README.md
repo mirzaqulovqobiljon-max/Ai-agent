@@ -1,4 +1,4 @@
-# USTOZ AI — Telegram bot namunasi (v0.2)
+# USTOZ AI — Telegram bot namunasi (v0.3)
 
 Bu bir o‘qituvchiga mo‘ljallangan, Supabase Edge Functions va PostgreSQL orqali ishlaydigan kod namunasi. AI API yoki Netlify hozircha shart emas. Bitta yangi bot va bitta shaxsiy Supabase loyiha bilan boshlang. Hali jonli serverda deploy va Telegram end-to-end sinovi o‘tkazilmagan.
 
@@ -15,6 +15,8 @@ Bu bir o‘qituvchiga mo‘ljallangan, Supabase Edge Functions va PostgreSQL orq
 - Faqat sozlangan egasi bilan shaxsiy chatda ishlaydi.
 
 **v0.2:** [Ertangi darslarga tayyorgarlik](LESSON-PREP.md) tugmasi, lesson-prep.sql, Gemini lesson-worker.ts va web/lessons.html qo‘shildi. Ularni alohida sozlash shart. Avtomatik Excel importi, APK, ovoz va fayl yuklash hali tayyor emas.
+
+**v0.3:** [eMaktab va elektron kutubxona](LIBRARY.md) — dars jadvali va kitoblar tugmasi, library.sql, PDF/Excel import, mavzuga mos matn qidiruvi va mustaqil HTML dars yuklab olish. lesson-prep.sql dan keyin library.sql ham ishga tushiriladi. Jonli import va deploy hali sinovdan o‘tmagan.
 
 ## 1. Shaxsiy botni yaratish
 Telegramda rasmiy @BotFather ga /newbot yuboring; nom va noyob username tanlang. Tokenni hech kimga yubormang. Yangi botga o‘zingiz /start yozing. Ushbu repo ZIP nusxasini yuklab oching. Kompyuterda Python 3.10+ mavjudligini tekshiring: python --version (Windowsda py --version ham mumkin). Terminalni examples/telegram-bot papkasida oching.
@@ -51,7 +53,7 @@ python setup_webhook.py status
 Faqat maxfiy ma’lumotsiz holat ekranini yuboring.
 
 ## 6. Yakuniy sinov
-- Telegram /start: 7 tugma va salomlashuv.
+- Telegram /start: 8 tugma va salomlashuv.
 - /plan 08:30 — 7-A dars, keyin Bugungi ish rejam: yozuv chiqishi kerak.
 - /task Ertangi darsga test kerak, keyin Vazifalar tarixi: yangi ID.
 - /service Har juma hisobot, /rule Testlar 4 variantli, keyin tegishli menyular: yozuvlar saqlangan.
