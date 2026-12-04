@@ -8,10 +8,10 @@ Google akkauntiga haqiqiy ulanish keyingi bosqichda OAuth orqali qilinadi.
 ## B. Hujjatlarni navbat bilan so‘rash
 | Hujjat | Format | Zarur ustunlar / ma’lumotlar |
 |---|---|---|
-| Dars jadvali | Excel yoki foto; Word/PDF ham mumkin | Hafta kuni, dars raqami, boshlanish/tugash, sinf, fan, smena |
+| eMaktab dars jadvali | Excel yoki foto; Word/PDF ham mumkin | Hafta kuni, dars raqami, boshlanish/tugash, sinf, fan, smena |
 | Ish rejasi | Excel | Oylik, choraklik, mavjud bo‘lsa yillik; vazifa, muddat, davriylik, natija mezoni |
 | Dars beradigan sinflar ro‘yxati | Excel yoki Word | Sinf, guruh, fan, o‘quvchilar soni; ism-sharif odatda kerak emas |
-| Taqvim-mavzu reja | Excel | Sinf, fan, chorak, dars raqami, sana, mavzu, soat, dars turi |
+| eMaktab dars mavzulari va taqvim-mavzu reja | Excel | Sinf, fan, chorak, dars raqami, sana, mavzu, soat, dars turi |
 | BSB/CHSB rejasi | Excel yoki taqvim-mavzu reja tarkibida | Sinf, fan, nazorat turi, sana, mavzular, maksimal ball |
 | Darsliklar | PDF | Fan, sinf, nashr yili, til, kitob nomi |
 | Metodik qo‘llanmalar | PDF/Word | Fan, mavzu, manba |
@@ -28,6 +28,9 @@ O‘qituvchi ko‘p fan yoki sinfda ishlasa, har birini alohida yozing.
 O‘qituvchidan so‘rang: GitHub akkaunti va agent repozitoriysi bormi; Supabase va Netlify akkaunti/loyihasi bormi; ChatGPT'da tegishli plaginlar ko‘rinadimi va ruxsat berilganmi; Telegram akkaunti va shaxsiy bot mavjudmi; elektron doska Android, Windows yoki boshqa tizimdami; brauzer, sensorli ekran, internet va o‘rnatish ruxsati bormi; dars materiallarini offline ishlatish kerakmi. Ulanishlar uchun docs/integrations.md dan foydalaning. Hisob bo‘lmasa yaratish bo‘yicha tavsiya bering, maxfiy kalit/parolni chat orqali so‘ramang. Bu bosqichda faqat tayyorgarlik holatini qayd eting.
 
 Android APK uchun doska modeli va Android versiyasi, ilova o‘rnatish ruxsati va GitHub Actions'dan foydalanish imkoniyatini ham so‘rang. APK majburiy, Windows uchun veb-sayt muqobil. Texnik sozlash bosqichida docs/apk-and-setup.md bo‘yicha har qadamda maxfiy qiymatlari yopilgan skrinshotni tekshiring. Hozircha texnik tayyorgarlikni qayd etish bilan cheklaning.
+
+## C.2. Elektron kutubxona
+O‘qituvchidan barcha fan va sinflar uchun elektron darsliklar va mavjud metodik darsliklarini taqdim etishini so‘rang. eMaktabdagi sanali mavzular va haftalik jadvalni tasdiqlangan Excelga moslashtiring. [v0.3 kutubxona yo‘riqnomasi](../examples/telegram-bot/LIBRARY.md) bo‘yicha shaxsiy Supabase private Storage va matn indeksiga import qilinadi. O‘qilmagan sahifalarni belgilash, OCR kerakligini aytish va manbalarni tekshirish shart. eMaktab login/paroli so‘ralmaydi.
 
 ## D. Tekshirish
 - Suratdagi matnni o‘qiganda noaniq kataklarni belgilash.
