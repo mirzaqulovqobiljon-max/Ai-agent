@@ -2,6 +2,9 @@
 
 **Holat:** bot tugmasi, SQL, Gemini worker va Google loginli web viewer manba kodi mavjud. Jonli deploy, Gemini chaqiruvi, Google login, Cron va elektron doska sinovlari hali o'tkazilmagan. Android APK hali yaratilmagan. HTML slaydlar interaktiv ko‘rinadi, PPTX fayl yaratish hozircha yo‘q.
 
+## v0.3 yangilanishi
+[LIBRARY.md](LIBRARY.md) bo‘yicha library.sql, private Storage, PDF/Excel import va kitob qidiruvi sozlanadi. Yangilangan worker aynan fan, sinf va mavzu bo‘yicha manba topib, HTML dars ham chiqaradi. Yangilangan web/lessons.html faylni yuklab beradi. Qo‘lda tasdiqlangan source_excerpt eski darslar uchun muqobil bo‘lishi mumkin. Quyidagi v0.2 qadamlar tegishli joylarda v0.3 kutubxona yo‘riqnomasi bilan birga bajariladi.
+
 ## 1. O‘qituvchi ish jarayoni
 Botda "📚 Ertangi darslarga tayyorgarlik" yoki /prepare. Agent Asia/Tashkent bo‘yicha ertangi sanani aniqlaydi, tasdiqlangan dars jadvali va taqvim-mavzu rejasidagi barcha darslarni oladi. Har darsga mavzu, sinf, fan va tasdiqlangan darslik parchasi kerak. Dam olish kuni faqat tasdiqlangan 0 dars bo‘lsa e'lon qilinadi. Jadval yetishmasa so‘raydi, to‘qib chiqarmaydi.
 Har darsga 5–12 slayd, 10 ta to‘rt variantli test (javob va izohi), kamida 2 pedagogik metod, dars rejasi. O‘qituvchi ko‘rsatmalari ham inobatga olinadi. Material strukturasini tekshiradi; faktlarni pedagogik tekshirish o‘qituvchida qoladi.
