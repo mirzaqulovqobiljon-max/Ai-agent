@@ -1,0 +1,16 @@
+manifest.json
+*.pdf
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.csv
+*.png
+*.jpg
+*.jpeg
+*.zip
+.env
+.env.*
+__pycache__/
+.venv/
+private/
