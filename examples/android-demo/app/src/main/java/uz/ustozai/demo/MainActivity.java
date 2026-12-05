@@ -1,5 +1,8 @@
 package uz.ustozai.demo;
 import android.app.Activity;
+import android.content.Intent;
+import android.widget.LinearLayout;
+import android.widget.Button;
 import android.os.Bundle;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -21,7 +24,10 @@ public class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){return true;}
    @Override public boolean shouldOverrideUrlLoading(WebView v,String url){return true;}
   });
-  setContentView(web);
+  LinearLayout layout=new LinearLayout(this);layout.setOrientation(LinearLayout.VERTICAL);
+  Button sync=new Button(this);sync.setText("Botdagi vazifalar va tayyor darslar");
+  sync.setOnClickListener(v->startActivity(new Intent(this,SyncActivity.class)));
+  layout.addView(sync);layout.addView(web,new LinearLayout.LayoutParams(-1,0,1f));setContentView(layout);
   web.loadUrl("file:///android_asset/index.html");
  }
  @Override public void onBackPressed(){web.evaluateJavascript("if(!document.getElementById('lesson').hidden){document.getElementById('back').click();}else{document.body.classList.remove('focus');}",null);}
