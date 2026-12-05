@@ -24,6 +24,7 @@ public final class SyncActivity extends Activity {
  private String jwt="", pendingEmail="";
  private int epoch=0;
  private boolean busy=false, active=false;
+ private AlertDialog lessonDialog;
  private final Runnable poll=new Runnable(){public void run(){if(active){if(!jwt.isEmpty())load();ui.postDelayed(this,15000);}}};
 
  private String request(String path,String method,JSONObject body,String token) throws Exception {
@@ -42,8 +43,8 @@ public final class SyncActivity extends Activity {
  }
  private TextView text(LinearLayout parent,String value,int size){TextView v=new TextView(this);v.setText(value);v.setTextSize(size);v.setTextColor(0xffeaf4ff);v.setPadding(8,10,8,10);parent.addView(v);return v;}
  private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);root.addView(b);b.setOnClickListener(v->action.run());return b;}
- private void state(String msg){status.setText(msg);send.setEnabled(!busy&&jwt.isEmpty());verify.setEnabled(!busy&&jwt.isEmpty()&&!pendingEmail.isEmpty());refresh.setEnabled(!busy&&!jwt.isEmpty());logout.setEnabled(!jwt.isEmpty());}
- private void reset(){epoch++;jwt="";pendingEmail="";busy=false;code.setText("");email.setText("");rows.removeAllViews();state("Hisobga kiring. Telegram bilan bog‘langan email kerak.");}
+ private void state(String msg){status.setText(msg);send.setEnabled(!busy&&jwt.isEmpty()&&!BuildConfig.SUPABASE_URL.isEmpty()&&!BuildConfig.SUPABASE_PUBLIC_KEY.isEmpty());verify.setEnabled(!busy&&jwt.isEmpty()&&!pendingEmail.isEmpty());refresh.setEnabled(!busy&&!jwt.isEmpty());logout.setEnabled(!jwt.isEmpty());}
+ private void reset(){if(lessonDialog!=null){lessonDialog.dismiss();lessonDialog=null;}epoch++;jwt="";pendingEmail="";busy=false;code.setText("");email.setText("");rows.removeAllViews();state("Hisobga kiring. Telegram bilan bog‘langan email kerak.");}
  @Override public void onCreate(Bundle b){super.onCreate(b);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
   ScrollView scroll=new ScrollView(this);root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(22,22,22,22);root.setBackgroundColor(0xff0b1422);scroll.addView(root);setContentView(scroll);
@@ -100,7 +101,7 @@ public final class SyncActivity extends Activity {
   JSONArray slides=m.optJSONArray("slides");if(slides!=null){for(int i=0;i<slides.length();i++){JSONObject x=slides.optJSONObject(i);if(x!=null){TextView t=new TextView(this);t.setTextSize(20);t.setText((i+1)+". "+x.optString("title")+"\n"+x.optString("body"));t.setPadding(0,12,0,12);content.addView(t);}}}
   JSONArray tests=m.optJSONArray("tests");if(tests!=null){for(int i=0;i<tests.length();i++){JSONObject q=tests.optJSONObject(i);if(q==null)continue;TextView question=new TextView(this);question.setTextSize(18);question.setText(q.optString("question"));content.addView(question);JSONArray opts=q.optJSONArray("options");if(opts==null)continue;TextView f=new TextView(this);for(int k=0;k<opts.length();k++){final int choice=k;Button b=new Button(this);b.setText(opts.optString(k));content.addView(b);b.setOnClickListener(v->f.setText(choice==q.optInt("answer",-1)?"To‘g‘ri! "+q.optString("explanation"):"Qayta urinib ko‘ring."));}content.addView(f);}}
   JSONArray methods=m.optJSONArray("methods");if(methods!=null)for(int i=0;i<methods.length();i++){JSONObject x=methods.optJSONObject(i);if(x!=null){TextView t=new TextView(this);t.setText(x.optString("name")+"\n"+x.optString("instructions"));content.addView(t);}}
-  new AlertDialog.Builder(this).setTitle(title+" • Ustoz tekshiruvi kerak").setView(sc).setPositiveButton("Yopish",null).show();
+  lessonDialog=new AlertDialog.Builder(this).setTitle(title+" • Ustoz tekshiruvi kerak").setView(sc).setPositiveButton("Yopish",null).show();
  }
  @Override protected void onStart(){super.onStart();active=true;ui.removeCallbacks(poll);ui.postDelayed(poll,15000);}
  @Override protected void onStop(){active=false;ui.removeCallbacks(poll);if(!jwt.isEmpty()||busy)reset();super.onStop();}
