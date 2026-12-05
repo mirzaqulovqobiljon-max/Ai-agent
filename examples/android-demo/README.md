@@ -3,3 +3,5 @@ Haqiqiy Android loyihasi: WebView ichida offline namunaviy darslar, slayd naviga
 ## Build
 GitHub Actions > USTOZ AI Android Demo > Run workflow > main > Run workflow. Muvaffaqiyatli run sahifasida Artifacts > ustoz-ai-demo-apk ZIP faylini yuklab oling, oching va ustoz-ai-demo.apk ni sinov qurilmasiga o‘rnating. Debug imzo faqat test uchun. Boshqa o‘qituvchining real APKsi uchun alohida xavfsiz release imzosi kerak. Android Studio orqali ham papkani ochib Gradle 8.9/JDK 17/SDK35 bilan build qilish mumkin. 
 Brauzerda demo: app/src/main/assets/index.html faylini oching. Darslar va sonlar namunaviy.
+## v0.2 sync-demo
+[Botdagi vazifalar va tayyor darslar](../telegram-bot/TASK-SYNC.md) uchun native Android ekran qo‘shildi. Build vaqtida faqat public USTOZ_SUPABASE_URL va USTOZ_SUPABASE_PUBLIC_KEY o‘rnatilsa internet orqali ishlaydi; email OTP va Auth mapping kerak. Offline dars demo saqlangan. Jonli sinov bajarilmagan.
