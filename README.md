@@ -44,3 +44,5 @@ O‘qituvchidan eMaktab dars jadvali, sanasi ko‘rsatilgan mavzular, elektron d
 Ushbu repo ochiq. Shaxsiy ish rejasi, o‘quvchilar ro‘yxati, baholar, Gmail ma’lumotlari, API kalitlari va tokenlarni bu yerga commit qilmang. Hujjatlarni faqat vakolatli, shaxsiy va himoyalangan ish muhitida ishlating. Google hisobining paroli yoki tasdiqlash kodini hech qachon AI’ga yubormang. O‘quvchi ism-sharifi o‘rniga imkon qadar anonim identifikator ishlating.
 
 Dastlabki sozlash tayyor bo‘lmaguncha agent avtomatik xabar yubormaydi, hisobot topshirmaydi va tashqi tizimlarga ulanmaydi.
+## Bot, sayt va APK sinxronizatsiyasi — v0.4
+[Sozlash va sinov yo‘riqnomasi](examples/telegram-bot/TASK-SYNC.md). Bot vazifalari bir Supabase jadvalidan autentifikatsiya orqali saytda va Android APKda o‘qiladi. 15 soniyalik yangilash, shaxsiy hisob bog‘lanishi, tayyor dars materiallari. Jonli deploy va end-to-end sinov hali tasdiqlanmagan.
