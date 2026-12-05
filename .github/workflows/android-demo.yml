@@ -25,6 +25,9 @@ jobs:
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Assemble debug APK
+        env:
+          USTOZ_SUPABASE_URL: ${{ vars.USTOZ_SUPABASE_URL }}
+          USTOZ_SUPABASE_PUBLIC_KEY: ${{ vars.USTOZ_SUPABASE_PUBLIC_KEY }}
         working-directory: examples/android-demo
         run: gradle --no-daemon assembleDebug
       - name: Verify APK and prepare artifact
