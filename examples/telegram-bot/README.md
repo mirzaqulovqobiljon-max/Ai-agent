@@ -71,3 +71,6 @@ Har qadamni skrinshot orqali tasdiqlang. Nosozlik bo‘lsa keyingi qadamga o‘t
 - setup_webhook.py — mahalliy xavfsiz sozlash yordamchisi
 
 Rasmiy hujjatlar: https://supabase.com/docs/guides/functions/quickstart-dashboard ; https://supabase.com/docs/guides/functions/secrets ; https://supabase.com/docs/guides/functions/auth ; https://core.telegram.org/bots/api .
+
+## v0.4 sinxronizatsiya
+[task-sync.sql va sayt/APK sozlamalari](TASK-SYNC.md) — SQL skriptni schema.sql va lesson-prep.sql dan keyin bajaring. Botdagi vazifa va /done holati saytda va APKda bir xil ko‘rsatiladi; jonli tekshiruv kerak.
