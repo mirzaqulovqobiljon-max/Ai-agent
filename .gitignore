@@ -1,0 +1,6 @@
+.netlify/
+.env
+.env.*
+*.keystore
+*.jks
+private/
