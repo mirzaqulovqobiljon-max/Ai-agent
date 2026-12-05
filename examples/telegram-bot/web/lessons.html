@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USTOZ AI — Darslar</title><style>
-body{font:18px system-ui,sans-serif;background:#0b1422;color:#e6efff;max-width:1100px;margin:auto;padding:24px}button,input{font:inherit;padding:12px;border-radius:9px;border:1px solid #63738c;margin:4px}button{background:#d5f5ed;color:#073d34;cursor:pointer}section,article{background:#152339;padding:18px;border-radius:12px;margin:16px 0}h1,h2{color:#7de7d8}p{white-space:pre-wrap}details{margin:12px 0}li{margin:8px 0}body.classroom #controls,body.classroom #status,body.classroom .private{display:none}#leave{display:none}body.classroom #leave{display:block}a{color:#7de7d8}
-</style></head><body><h1>USTOZ AI — Dars materiallari</h1><div id="controls"><button id="login">Google orqali kirish</button><button id="logout">Chiqish</button><label>Sana <input id="date" type="date"></label><button id="load">Darslarni ochish</button></div><p id="status"></p><button id="leave">Dars rejimidan chiqish</button><main id="results"></main>
+body{font:18px system-ui,sans-serif;background:#0b1422;color:#e6efff;max-width:1100px;margin:auto;padding:24px}button,input{font:inherit;padding:12px;border-radius:9px;border:1px solid #63738c;margin:4px}button{background:#d5f5ed;color:#073d34;cursor:pointer}section,article{background:#152339;padding:18px;border-radius:12px;margin:16px 0}h1,h2{color:#7de7d8}p{white-space:pre-wrap}details{margin:12px 0}li{margin:8px 0}body.classroom #botTasks,body.classroom #controls,body.classroom #status,body.classroom .private{display:none}#leave{display:none}body.classroom #leave{display:block}a{color:#7de7d8}
+</style></head><body><h1>USTOZ AI — Dars materiallari</h1><div id="controls"><button id="login">Google orqali kirish</button><button id="logout">Chiqish</button><label>Sana <input id="date" type="date"></label><button id="load">Darslarni ochish</button><button id="refreshTasks">Botdagi vazifalarni yangilash</button><a href="index.html">Bosh sahifa</a></div><p id="status"></p><button id="leave">Dars rejimidan chiqish</button><section id="botTasks"><h2>Telegram botdagi vazifalar</h2><p id="taskStatus">Avval hisobga kiring.</p><div id="taskRows"></div></section><main id="results"></main>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.49.4";
 // Only PUBLIC values. Never put service_role, AI keys, or bot token here.
@@ -11,7 +11,20 @@ const el=id=>document.getElementById(id), status=t=>el("status").textContent=t;
 const add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
 const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
 const date=new URLSearchParams(location.search).get("date");el("date").value=/^\d{4}-\d{2}-\d{2}$/.test(date||"")?date:p.year+"-"+p.month+"-"+p.day;
-let sb;
+let sb;let taskRequest=0,taskBusy=false;
+async function refreshTasks(){
+ if(!sb||taskBusy||document.hidden)return;taskBusy=true;const request=++taskRequest;
+ try{const {data:{session}}=await sb.auth.getSession();if(request!==taskRequest)return;
+ if(!session){el("taskRows").replaceChildren();el("taskStatus").textContent="Avval hisobga kiring.";return;}
+ const {data:account,error:accountError}=await sb.from("ustoz_lesson_accounts").select("owner_id").maybeSingle();if(request!==taskRequest)return;
+ if(accountError||!account){el("taskRows").replaceChildren();el("taskStatus").textContent="Telegram hisobi hali bog‘lanmagan yoki ulanishda xato.";return;}
+ const {data,error}=await sb.from("ustoz_bot_items").select("id,kind,body,status,plan_date,created_at").eq("owner_id",account.owner_id).order("id",{ascending:false}).limit(100);if(request!==taskRequest)return;
+ if(error){el("taskStatus").textContent="Vazifalar yangilanmadi. RLS va task-sync.sql sozlamalarini tekshiring.";return;}
+ el("taskRows").replaceChildren();el("taskStatus").textContent=data.length?"So‘nggi "+data.length+" yozuv • Yangilandi: "+new Date().toLocaleTimeString("uz-UZ",{timeZone:"Asia/Tashkent"}):"Botda hozircha topshiriq yo‘q.";
+ const names={task:"Vazifa",plan:"Reja",service:"Xizmat taklifi",rule:"Ko‘rsatma"};
+ for(const item of data){const a=add(el("taskRows"),"article","");add(a,"strong","#"+item.id+" • "+(names[item.kind]||item.kind));add(a,"p",item.body);add(a,"small",item.kind==="service"?"Taklif (faol emas)":item.kind==="rule"?"Saqlandi":item.status==="done"?"Bajarildi":"Qabul qilindi"+(item.plan_date?" • "+item.plan_date:""));}
+ }catch{if(request===taskRequest)el("taskStatus").textContent="Ulanish uzildi. Qayta yangilang.";}finally{taskBusy=false;}
+}
 function exitClass(){document.body.classList.remove("classroom");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
 el("leave").onclick=exitClass;
 async function load(){
@@ -46,7 +59,7 @@ el("leave").onclick=()=>{exitClass();document.querySelectorAll("#results > secti
 if(URL_VALUE.startsWith("https://")&&!PUBLISHABLE_KEY.startsWith("YOUR_")){
  sb=createClient(URL_VALUE,PUBLISHABLE_KEY,{auth:{flowType:"pkce"}});
  el("login").onclick=async()=>{const redirectTo=location.origin+location.pathname+"?date="+el("date").value;const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo}});if(error)status("Kirishda xato.");};
- el("logout").onclick=async()=>{const {error}=await sb.auth.signOut();el("results").replaceChildren();exitClass();status(error?"Chiqishda xato.":"Hisobdan chiqildi.");};
- el("load").onclick=load;await load();
+ el("logout").onclick=async()=>{++taskRequest;el("taskRows").replaceChildren();el("taskStatus").textContent="Hisobdan chiqilmoqda.";const {error}=await sb.auth.signOut();el("results").replaceChildren();exitClass();status(error?"Chiqishda xato.":"Hisobdan chiqildi.");};
+ el("load").onclick=load;el("refreshTasks").onclick=refreshTasks;sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){++taskRequest;el("taskRows").replaceChildren();el("results").replaceChildren();el("taskStatus").textContent="Avval hisobga kiring.";}else setTimeout(refreshTasks,0);});setInterval(refreshTasks,15000);document.addEventListener("visibilitychange",refreshTasks);await refreshTasks();await load();
 }else status("Sozlash kerak: lessons.html ichida loyiha URL va public publishable keyni kiriting.");
 </script></body></html>
