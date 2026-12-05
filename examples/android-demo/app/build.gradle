@@ -1,2 +1,21 @@
 plugins { id 'com.android.application' }
-android { namespace 'uz.ustozai.demo'; compileSdk 35; defaultConfig { applicationId 'uz.ustozai.demo'; minSdk 23; targetSdk 34; versionCode 1; versionName '0.1-demo' }; compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 } }
+def projectUrl = providers.environmentVariable('USTOZ_SUPABASE_URL').orElse('').get()
+def publicKey = providers.environmentVariable('USTOZ_SUPABASE_PUBLIC_KEY').orElse('').get()
+if (projectUrl && !(projectUrl ==~ /https:\/\/[a-z0-9]+\.supabase\.co/)) throw new GradleException('Expected standard Supabase HTTPS project URL')
+if (publicKey && !(publicKey ==~ /sb_publishable_[A-Za-z0-9_-]+/)) throw new GradleException('Only a Supabase publishable key is allowed')
+if ((projectUrl && !publicKey) || (!projectUrl && publicKey)) throw new GradleException('Set both public Supabase configuration values or neither')
+android {
+ namespace 'uz.ustozai.demo'
+ compileSdk 35
+ buildFeatures { buildConfig true }
+ defaultConfig {
+  applicationId 'uz.ustozai.demo'
+  minSdk 23
+  targetSdk 34
+  versionCode 2
+  versionName '0.2-sync-demo'
+  buildConfigField 'String', 'SUPABASE_URL', '"' + projectUrl + '"'
+  buildConfigField 'String', 'SUPABASE_PUBLIC_KEY', '"' + publicKey + '"'
+ }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
