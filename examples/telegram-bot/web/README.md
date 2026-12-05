@@ -10,3 +10,6 @@ Sayt: index.html (bosh sahifa, kunlik reja, darslar, vazifalar, ko‘rsatmalar, 
 5. Real ma’lumotlar uchun [LESSON-PREP.md](../LESSON-PREP.md) va [LIBRARY.md](../LIBRARY.md) ni bajaring. Netlify sayti URLini USTOZ_SITE_URL secret sifatida sozlang, OAuth redirectni tekshiring. Hech qachon service_role, AI API kaliti yoki bot tokenini saytga kiritmang.
 
 Saytning jonli deployi hali tasdiqlanmagan. Saytni local tekshirish uchun index.html faylini yuklab brauzerda oching. lessons.html shaxsiy viewer uchun ikki faylni bir papkada saqlash va HTTPS hosting talab etiladi.
+
+## Bot vazifalari
+[task-sync.sql va Auth mapping](../TASK-SYNC.md) sozlangach lessons.html da bot topshiriqlari, /done holati va xizmatlar 15 soniyada yangilanadi. Demo vazifalar bundan alohida. Jonli ulanish tekshirilmagan.
