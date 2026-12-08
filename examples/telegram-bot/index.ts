@@ -2,11 +2,11 @@
 function serverKey(){try{const k=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default;if(typeof k==="string"&&k.startsWith("sb_secret_"))return k;}catch{}return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
 // Personal Telegram bot demo, one authorized owner; no external dependencies.
 // Deploy with verify_jwt=false ONLY for this webhook; secret header is checked below.
-const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar"];
+const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi"];
 function parse(text){
  const t=text.trim();
  const labels=MENU;
- const actions=["today","services","taskhelp","servicehelp","rules","tasks","prepare","library"];
+ const actions=["today","services","taskhelp","servicehelp","rules","tasks","prepare","library","readiness"];
  if(labels.includes(t)) return {action:actions[labels.indexOf(t)]};
  if(!t)return {action:"help"};
  if(!t.startsWith("/"))return {action:"add",kind:"task",body:t};
@@ -16,11 +16,11 @@ function parse(text){
  const kinds={task:"task",plan:"plan",service:"service",rule:"rule"};
  if(Object.hasOwn(kinds,cmd))return body?{action:"add",kind:kinds[cmd],body}:{action:cmd+"help"};
  if(cmd==="done")return /^\d{1,15}$/.test(body)?{action:"done",id:body}:{action:"donehelp"};
- if(["start","help","today","services","rules","tasks","prepare","library","web","revokeweb"].includes(cmd))return {action:cmd};
+ if(["start","help","today","services","rules","tasks","prepare","library","web","revokeweb","readiness"].includes(cmd))return {action:cmd};
  return {action:"help"};
 }
 const catalog = ["Kunlik ish rejasi", "Ertangi darslarni tayyorlash", "Test va taqdimot", "BSB/CHSB eslatmalari", "Haftalik hisobot", "Attestatsiya mashg‘ulotlari"];
-const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[7]]],resize_keyboard:true};
+const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]]],resize_keyboard:true};
 const instructions = "Vazifa yozing yoki /task matn yuboring. /plan matn — bugungi rejaga qo‘shish. /service matn — yangi xizmat taklifi. /rule matn — qo‘shimcha ko‘rsatma. /done ID — vazifa/reja bajarildi. /today /tasks /services /rules — ro‘yxatlar.";
 function day(){const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function tomorrow(){
@@ -30,6 +30,20 @@ async function table(c,name,query="",method="GET",body,prefer="return=representa
  const r=await fetch(c.url+"/rest/v1/"+name+query,{method,headers:{apikey:c.key,...(c.key.startsWith("sb_secret_")?{}:{Authorization:"Bearer "+c.key}),"Content-Type":"application/json",Prefer:prefer},...(body===undefined?{}:{body:JSON.stringify(body)})});
  if(!r.ok)throw Error("lesson database "+r.status);
  return r.status===204||prefer.includes("return=minimal")?[]:await r.json();
+}
+async function lessonStatus(c,date=tomorrow()){
+ const f="?owner_id=eq."+c.owner+"&lesson_date=eq."+date;
+ const days=await table(c,"ustoz_lesson_days",f+"&select=confirmed,expected_count");
+ const lessons=await table(c,"ustoz_lessons",f+"&select=id,period,class_name,subject,topic&order=period.asc");
+ const jobs=await table(c,"ustoz_lesson_jobs",f+"&select=lesson_id,status,materials");
+ if(!days[0]?.confirmed||lessons.length!==days[0].expected_count)return "📚 "+date+" — dars rejasi hali to‘liq tasdiqlanmagan.";
+ if(!lessons.length)return "📚 "+date+" — tasdiqlangan rejada dars yo‘q.";
+ const counts=m=>({slides:Array.isArray(m?.slides)?m.slides.length:0,tests:Array.isArray(m?.tests)?m.tests.length:0,methods:Array.isArray(m?.methods)?m.methods.length:0,plan:typeof m?.lesson_plan==="string"&&m.lesson_plan.trim().length>0,html:typeof m?.html==="string"&&m.html.length>0});
+ const prepared=j=>{const n=counts(j?.materials);return j?.status==="ready"&&n.slides>=5&&n.tests===10&&n.methods>=2&&n.plan&&n.html};
+ const ready=lessons.filter(l=>prepared(jobs.find(j=>j.lesson_id===l.id))).length;
+ const lines=lessons.map(l=>{const j=jobs.find(x=>x.lesson_id===l.id),n=counts(j?.materials);const label=prepared(j)?"✅ Tayyor":j?.status==="error"?"⚠️ Xatolik":j?.status==="running"?"⏳ Tayyorlanmoqda":j?.status==="queued"?"⏳ Navbatda":j?.status==="ready"?"⚠️ Material to‘liq emas":"◻️ Hali boshlanmagan";return label+" | "+l.period+"-soat • "+l.class_name+" • "+l.subject+"\nMavzu: "+l.topic+(prepared(j)?"\n📊 "+n.slides+" slayd | 📝 "+n.tests+" test | "+n.methods+" metod\n📋 Dars rejasi va interaktiv HTML tayyor.":"");});
+ let link="";try{const u=new URL(Deno.env.get("USTOZ_SITE_URL")||"");if(u.protocol==="https:"&&!u.username&&!u.password)link="\n\n🌐 Darsni saytda oching: "+u.origin+"/lessons.html?date="+date;}catch{}
+ return (ready===lessons.length?"✅ Darslarga tayyorgarlik bajarildi!":"📚 Darslarga tayyorgarlik holati")+"\nSana: "+date+"\nTayyor: "+ready+"/"+lessons.length+"\n\n"+lines.join("\n\n")+link+"\n\nAI materialini darsdan oldin tekshirib chiqing.";
 }
 async function prepare(c){
  const date=tomorrow(), filter="?owner_id=eq."+c.owner+"&lesson_date=eq."+date;
@@ -42,10 +56,7 @@ async function prepare(c){
  const rules=await list(c,"rule");
  const jobs=lessons.map(l=>({owner_id:Number(c.owner),lesson_date:date,lesson_id:l.id,input:{period:l.period,class_name:l.class_name,subject:l.subject,topic:l.topic,source_excerpt:l.source_excerpt,rules:rules.map(x=>x.body)}}));
  await table(c,"ustoz_lesson_jobs","?on_conflict=owner_id,lesson_date,lesson_id","POST",jobs,"resolution=ignore-duplicates,return=minimal");
- const existing=await table(c,"ustoz_lesson_jobs",filter+"&select=status");
- const ready=existing.filter(j=>j.status==="ready").length;
- const errors=existing.filter(j=>j.status==="error").length;
- return "📚 Ertangi darslarga tayyorgarlik — "+date+"\n"+lessons.map(l=>l.period+"-soat: "+l.class_name+" | "+l.subject+" | "+l.topic).join("\n")+"\n\n"+ready+"/"+lessons.length+" dars materiali tayyor. "+(errors?"Xatolik: "+errors+". ":"")+"Qolganlari navbatga qo‘yildi. AI worker va jadval sozlangan bo‘lsa, natija yakunida xabar keladi. Tayyor materiallar o‘qituvchi tekshiruvidan o‘tishi kerak.";
+ return await lessonStatus(c,date);
 }
 function config(){
  const token=Deno.env.get("TELEGRAM_BOT_TOKEN")||"";
@@ -74,7 +85,7 @@ async function list(c,kind,extra=""){
 }
 async function reply(c,p,update){
  switch(p.action){
- case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Ertangi darslarga tayyorgarlik uchun AI worker alohida sozlanadi.";
+ case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.";
  case "web":{
  const site=new URL(Deno.env.get("USTOZ_SITE_URL")||"");if(site.protocol!=="https:")return "Sayt manzili sozlanmagan.";
  const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -88,6 +99,7 @@ async function reply(c,p,update){
  }
  case "library":return "Hurmatli ustoz! Iltimos, eMaktabdagi dars jadvalingizni (Excel, PDF yoki foto), dars mavzularini sanalari va sinflari bilan (Excel), elektron darsliklaringizni hamda metodik qo‘llanmalaringiz bo‘lsa, ularni PDF shaklida menga taqdim qiling. Shaxsiy yordamchingizning himoyalangan ChatGPT suhbatida fayllarni tekshirtiring. Agent tasdiqlangan jadval va kitoblarni Supabase kutubxonasiga import qilishda yordam beradi.\n\nYo‘riqnoma: https://github.com/mirzaqulovqobiljon-max/Ai-agent/blob/main/examples/telegram-bot/LIBRARY.md\n\nBotning o‘ziga fayl yuborish hali qo‘shilmagan. eMaktab login/parolini yubormang.";
  case "prepare":return await prepare(c);
+ case "readiness":return await lessonStatus(c);
  case "today":return "📅 Bugungi ish rejam — "+day()+"\n"+rowsText(await list(c,"plan","&plan_date=eq."+day()))+"\n\n/plan 08:30 — 7-A dars kabi yozing. Hozir jadvaldan avtomatik olinmaydi.";
  case "services":return "⚙️ Sizga taqdim etiladigan avtomatik xizmatlar (taklif, faol emas):\n"+catalog.map(x=>"• "+x).join("\n")+"\n\nSiz qo‘shgan takliflar:\n"+rowsText(await list(c,"service"))+"\n\nYangi xizmat: /service matn";
  case "tasks":return "📋 So‘nggi 15 vazifa:\n"+rowsText(await list(c,"task"))+"\n\n/done ID — bajarilganini belgilang.";
