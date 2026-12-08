@@ -36,7 +36,22 @@ Deno.serve(async req=>{
   const devices=await db("ustoz_web_devices",filter+"&select=owner_id&limit=1");
   if(devices.length!==1)return reply({error:"device_expired"},401);
   if(action==="logout"){await db("ustoz_web_devices",filter,"PATCH",{revoked:true});return reply({ok:true});}
-  if(action==="tasks"){const rows=await db("ustoz_bot_items","?owner_id=eq."+owner+"&select=id,kind,body,status,plan_date,created_at&order=id.desc&limit=100");return reply({data:rows});}
+  if(action==="tasks"){const rows=await db("ustoz_bot_items","?owner_id=eq."+owner+"&select=id,kind,body,status,plan_date,created_at,task_state,task_error&order=id.desc&limit=100");return reply({data:rows});}
+  if(action==="submitTask"){
+   const body=typeof b.body==="string"?b.body.trim().replace(/^\/task\s+/i,""):"";
+   if(!body||body.length>1000||!Number.isSafeInteger(b.requestId)||b.requestId>=0)return reply({error:"task"},400);
+   const existing=await db("ustoz_bot_items","?owner_id=eq."+owner+"&source_update_id=eq."+b.requestId+"&select=id&limit=1");
+   if(existing.length)return reply({ok:true,id:existing[0].id});
+   const rows=await db("ustoz_bot_items","","POST",{owner_id:Number(owner),source_update_id:b.requestId,kind:"task",body,task_state:"queued",task_updated_at:now});
+   return reply({ok:true,id:rows[0].id});
+  }
+  if(action==="retryTask"||action==="taskResult"){
+   if(!Number.isSafeInteger(b.id)||b.id<=0)return reply({error:"id"},400);
+   const q="?owner_id=eq."+owner+"&id=eq."+b.id+"&kind=eq.task";
+   if(action==="retryTask"){const rows=await db("ustoz_bot_items",q+"&status=eq.pending&or=(task_state.is.null,task_state.eq.error)","PATCH",{task_state:"queued",task_error:null,task_updated_at:now});return reply({ok:rows.length===1});}
+   const rows=await db("ustoz_bot_items",q+"&task_state=eq.ready&select=task_result&limit=1");
+   return rows.length?reply({data:rows[0].task_result}):reply({error:"not_ready"},404);
+  }
   if(action==="lessons"){
    if(typeof b.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date))return reply({error:"date"},400);
    const rows=await db("ustoz_lesson_jobs","?owner_id=eq."+owner+"&lesson_date=eq."+b.date+"&select=lesson_id,input,status,materials&order=lesson_id&limit=12");
