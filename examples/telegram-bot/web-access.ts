@@ -1,0 +1,47 @@
+// @ts-nocheck
+// Owner device credentials are random, hashed, short-lived for pairing and revocable.
+function serverKey(){try{const k=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default;if(typeof k==="string"&&k.startsWith("sb_secret_"))return k;}catch{}return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
+const hash=async s=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
+const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+const valid=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
+Deno.serve(async req=>{
+ const origin=req.headers.get("origin");
+ let site;try{site=new URL(Deno.env.get("USTOZ_SITE_URL")||"");if(site.protocol!=="https:")throw Error();}catch{return new Response("Not configured",{status:503});}
+ if(origin!==site.origin)return new Response("Forbidden",{status:403});
+ const headers={"Access-Control-Allow-Origin":site.origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"content-type,x-ustoz-device","Vary":"Origin","Cache-Control":"no-store","Content-Type":"application/json"};
+ const reply=(v,status=200)=>new Response(JSON.stringify(v),{status,headers});
+ if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
+ if(req.method!=="POST")return reply({error:"method"},405);
+ const owner=Deno.env.get("TELEGRAM_OWNER_ID")||"",url=Deno.env.get("SUPABASE_URL")||"",key=serverKey();
+ if(!/^\d+$/.test(owner)||!url||!key)return reply({error:"configuration"},503);
+ async function db(table,q="",method="GET",body){
+  const r=await fetch(url+"/rest/v1/"+table+q,{method,headers:{apikey:key,...(key.startsWith("sb_secret_")?{}:{Authorization:"Bearer "+key}),"Content-Type":"application/json",Prefer:"return=representation"},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw Error("db");return r.status===204?[]:await r.json();
+ }
+ try{
+  const length=Number(req.headers.get("content-length")||0);if(length>4096)return reply({error:"size"},413);
+  const raw=await req.text();if(raw.length>4096)return reply({error:"size"},413);
+  const b=JSON.parse(raw),action=b.action,now=new Date().toISOString();
+  const scope="&owner_id=eq."+owner+"&revoked=eq.false";
+  if(action==="pair"){
+   if(!valid(b.code))return reply({error:"invalid_code"},401);
+   const token=random(),session_expires=new Date(Date.now()+30*86400000).toISOString();
+   const rows=await db("ustoz_web_devices","?code_hash=eq."+await hash(b.code)+scope+"&session_hash=is.null&code_expires=gt."+encodeURIComponent(now),"PATCH",{session_hash:await hash(token),session_expires});
+   return rows.length===1?reply({token,expires:session_expires}):reply({error:"invalid_or_used_code"},401);
+  }
+  const token=req.headers.get("x-ustoz-device");
+  if(!valid(token))return reply({error:"device_required"},401);
+  const filter="?session_hash=eq."+await hash(token)+scope+"&session_expires=gt."+encodeURIComponent(now);
+  const devices=await db("ustoz_web_devices",filter+"&select=owner_id&limit=1");
+  if(devices.length!==1)return reply({error:"device_expired"},401);
+  if(action==="logout"){await db("ustoz_web_devices",filter,"PATCH",{revoked:true});return reply({ok:true});}
+  if(action==="tasks"){const rows=await db("ustoz_bot_items","?owner_id=eq."+owner+"&select=id,kind,body,status,plan_date,created_at&order=id.desc&limit=100");return reply({data:rows});}
+  if(action==="lessons"){
+   if(typeof b.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date))return reply({error:"date"},400);
+   const rows=await db("ustoz_lesson_jobs","?owner_id=eq."+owner+"&lesson_date=eq."+b.date+"&select=lesson_id,input,status,materials&order=lesson_id&limit=12");
+   return reply({data:rows.map(x=>({...x,input:{period:x.input.period,class_name:x.input.class_name,subject:x.input.subject,topic:x.input.topic}}))});
+  }
+  return reply({error:"action"},400);
+ }catch{return reply({error:"request_failed"},500);}
+});
