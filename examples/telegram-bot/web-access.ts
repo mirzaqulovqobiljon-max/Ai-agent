@@ -50,11 +50,18 @@ Deno.serve(async req=>{
    const q="?owner_id=eq."+owner+"&id=eq."+b.id+"&kind=eq.task";
    if(action==="retryTask"){const rows=await db("ustoz_bot_items",q+"&status=eq.pending&or=(task_state.is.null,task_state.eq.error)","PATCH",{task_state:"queued",task_attempts:0,task_error:null,task_updated_at:now});return reply({ok:rows.length===1});}
    const rows=await db("ustoz_bot_items",q+"&task_state=eq.ready&select=task_result&limit=1");
-   return rows.length?reply({data:rows[0].task_result}):reply({error:"not_ready"},404);
+   if(!rows.length)return reply({error:"not_ready"},404);const r=rows[0].task_result;if(r?.kind==="lesson_ref"){const j=await db("ustoz_lesson_jobs","?owner_id=eq."+owner+"&lesson_date=eq."+r.lesson_date+"&lesson_id=eq."+r.lesson_id+"&status=eq.ready&select=input,materials&limit=1");return j.length?reply({data:{kind:"lesson",...j[0]}}):reply({error:"not_ready"},404);}return reply({data:r});
+  }
+  if(action==="prepareLesson"){
+   if(typeof b.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||!Number.isSafeInteger(b.id)||b.id<=0)return reply({error:"lesson"},400);
+   const result=await db("rpc/ustoz_enqueue_lesson","","POST",{p_owner:Number(owner),p_date:b.date,p_lesson:b.id});return reply({data:result});
   }
   if(action==="lessons"){
    if(typeof b.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date))return reply({error:"date"},400);
-   const rows=await db("ustoz_lesson_jobs","?owner_id=eq."+owner+"&lesson_date=eq."+b.date+"&select=lesson_id,input,status,materials&order=lesson_id&limit=12");
+   const lessons=await db("ustoz_lessons","?owner_id=eq."+owner+"&lesson_date=eq."+b.date+"&select=id,period,class_name,subject,topic&order=period.asc&limit=12");
+   const jobs=await db("ustoz_lesson_jobs","?owner_id=eq."+owner+"&lesson_date=eq."+b.date+"&select=lesson_id,input,status,materials,generation_error,generation_state&order=lesson_id&limit=12");
+   const days=await db("ustoz_lesson_days","?owner_id=eq."+owner+"&lesson_date=eq."+b.date+"&confirmed=eq.true&select=confirmed");
+   const rows=days.length?lessons.map(l=>{const j=jobs.find(x=>x.lesson_id===l.id);return j?{...j,status:j.status==="queued"&&j.generation_state?"running":j.status,generation_state:undefined}:{lesson_id:l.id,input:l,status:"new",materials:null};}):[];
    return reply({data:rows.map(x=>({...x,input:{period:x.input.period,class_name:x.input.class_name,subject:x.input.subject,topic:x.input.topic}}))});
   }
   return reply({error:"action"},400);

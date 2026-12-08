@@ -36,13 +36,13 @@ async function lessonStatus(c,date=tomorrow()){
  const f="?owner_id=eq."+c.owner+"&lesson_date=eq."+date;
  const days=await table(c,"ustoz_lesson_days",f+"&select=confirmed,expected_count");
  const lessons=await table(c,"ustoz_lessons",f+"&select=id,period,class_name,subject,topic&order=period.asc");
- const jobs=await table(c,"ustoz_lesson_jobs",f+"&select=lesson_id,status,materials");
+ const jobs=await table(c,"ustoz_lesson_jobs",f+"&select=lesson_id,status,materials,generation_error,generation_state");
  if(!days[0]?.confirmed||lessons.length!==days[0].expected_count)return "📚 "+date+" — dars rejasi hali to‘liq tasdiqlanmagan.";
  if(!lessons.length)return "📚 "+date+" — tasdiqlangan rejada dars yo‘q.";
  const counts=m=>({slides:Array.isArray(m?.slides)?m.slides.length:0,tests:Array.isArray(m?.tests)?m.tests.length:0,methods:Array.isArray(m?.methods)?m.methods.length:0,plan:typeof m?.lesson_plan==="string"&&m.lesson_plan.trim().length>0,html:typeof m?.html==="string"&&m.html.length>0});
- const prepared=j=>{const n=counts(j?.materials);return j?.status==="ready"&&n.slides>=5&&n.tests===10&&n.methods>=2&&n.plan&&n.html};
+ const prepared=j=>{const n=counts(j?.materials);return j?.status==="ready"&&n.slides>=5&&[5,10].includes(n.tests)&&n.methods>=2&&n.plan&&n.html};
  const ready=lessons.filter(l=>prepared(jobs.find(j=>j.lesson_id===l.id))).length;
- const lines=lessons.map(l=>{const j=jobs.find(x=>x.lesson_id===l.id),n=counts(j?.materials);const label=prepared(j)?"✅ Tayyor":j?.status==="error"?"⚠️ Xatolik":j?.status==="running"?"⏳ Tayyorlanmoqda":j?.status==="queued"?"⏳ Navbatda":j?.status==="ready"?"⚠️ Material to‘liq emas":"◻️ Hali boshlanmagan";return label+" | "+l.period+"-soat • "+l.class_name+" • "+l.subject+"\nMavzu: "+l.topic+(prepared(j)?"\n📊 "+n.slides+" slayd | 📝 "+n.tests+" test | "+n.methods+" metod\n📋 Dars rejasi va interaktiv HTML tayyor.":"");});
+ const lines=lessons.map(l=>{const j=jobs.find(x=>x.lesson_id===l.id),n=counts(j?.materials);const label=prepared(j)?"✅ Tayyor":j?.status==="error"?"⚠️ Xatolik":j?.status==="running"?"⏳ Tayyorlanmoqda":j?.status==="queued"?(j.generation_state?"⏳ Tayyorlanmoqda":"⏳ Navbatda"):j?.status==="ready"?"⚠️ Material to‘liq emas":"◻️ Hali boshlanmagan";return label+" | "+l.period+"-soat • "+l.class_name+" • "+l.subject+"\nMavzu: "+l.topic+(prepared(j)?"\n📊 "+n.slides+" slayd | 📝 "+n.tests+" test | "+n.methods+" metod\n📋 Dars rejasi va interaktiv HTML tayyor.":"");});
  let link="";try{const u=new URL(Deno.env.get("USTOZ_SITE_URL")||"");if(u.protocol==="https:"&&!u.username&&!u.password)link="\n\n🌐 Darsni saytda oching: "+u.origin+"/lessons.html?date="+date;}catch{}
  return (ready===lessons.length?"✅ Darslarga tayyorgarlik bajarildi!":"📚 Darslarga tayyorgarlik holati")+"\nSana: "+date+"\nTayyor: "+ready+"/"+lessons.length+"\n\n"+lines.join("\n\n")+link+"\n\nAI materialini darsdan oldin tekshirib chiqing.";
 }
