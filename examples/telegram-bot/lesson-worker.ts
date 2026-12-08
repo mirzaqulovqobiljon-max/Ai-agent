@@ -45,16 +45,18 @@ function validSite(s){try{const u=new URL(s);return u.protocol==="https:"&&!u.us
 async function report(c,date){
  const f="?owner_id=eq."+c.owner+"&lesson_date=eq."+date;
  const days=await db(c,"ustoz_lesson_days",f+"&select=confirmed,expected_count");
- const jobs=await db(c,"ustoz_lesson_jobs",f+"&select=status,input&order=lesson_id.asc");
+ const jobs=await db(c,"ustoz_lesson_jobs",f+"&select=status,input,materials&order=lesson_id.asc");
  if(!days[0]?.confirmed||!jobs.length||jobs.length!==days[0].expected_count)return;
  if(jobs.some(x=>x.status==="queued"||x.status==="running"))return;
  // Reserve a report row before sending. Single cron invocation is required.
  const existing=await db(c,"ustoz_lesson_reports",f+"&select=sent_at");
  if(existing[0]?.sent_at)return;
- const ready=jobs.filter(x=>x.status==="ready").length;
- const u=validSite(c.site);
- const all=ready===jobs.length;
- const message=(all?"✅ Ertangi barcha darslar uchun materiallar tayyorlandi!":"⚠️ Ertangi darslarga tayyorgarlik qisman yakunlandi.")+"\nSana: "+date+"\nTayyor: "+ready+"/"+jobs.length+"\n"+jobs.map(j=>(j.status==="ready"?"✅ ":"❌ ")+j.input.period+"-soat | "+j.input.class_name+" | "+j.input.topic).join("\n")+"\n\n"+(all?"Slaydlar, testlar, metodlar, dars rejasi va tayyor HTML fayllar bazada saqlandi. Darsdan oldin mazmunini tekshiring.":"Xatolik bo‘lgan darslar uchun kitob manbasi yoki AI holatini tekshiring.")+(u?"\nSaytingizda oching: "+new URL("lessons.html?date="+date,u.href.endsWith("/")?u.href:u.href+"/").href:"\nSayt manzili hali sozlanmagan.")+"\nAPK faqat shu bazaga integratsiya qilingach materiallarni ko‘rsatadi.";
+ const n=m=>({slides:Array.isArray(m?.slides)?m.slides.length:0,tests:Array.isArray(m?.tests)?m.tests.length:0,methods:Array.isArray(m?.methods)?m.methods.length:0,plan:typeof m?.lesson_plan==="string"&&m.lesson_plan.trim().length>0,html:typeof m?.html==="string"&&m.html.length>0});
+ const complete=j=>{const x=n(j.materials);return j.status==="ready"&&x.slides>=5&&x.tests===10&&x.methods>=2&&x.plan&&x.html};
+ const ready=jobs.filter(complete).length;
+ const u=validSite(c.site),all=ready===jobs.length;
+ const lines=jobs.map(j=>{const x=n(j.materials),ok=complete(j);return (ok?"✅ Tayyor":"⚠️ Tayyor emas")+" | "+j.input.period+"-soat • "+j.input.class_name+"\nMavzu: "+j.input.topic+(ok?"\n📊 "+x.slides+" slayd | 📝 "+x.tests+" test | "+x.methods+" metod\n📋 Dars rejasi va interaktiv HTML tayyor.":"\nManba yoki AI holatini tekshirish kerak.");});
+ const message=(all?"✅ Darslarga tayyorgarlik bajarildi!":"⚠️ Darslarga tayyorgarlik qisman yakunlandi.")+"\nSana: "+date+"\nTayyor: "+ready+"/"+jobs.length+"\n\n"+lines.join("\n\n")+(u?"\n\n🌐 Darsni saytda oching: "+new URL("lessons.html?date="+date,u.origin).href:"")+"\n\nAI materialini darsdan oldin tekshiring.";
  const sent=await fetch("https://api.telegram.org/bot"+c.token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:Number(c.owner),text:message.slice(0,3900)}),signal:AbortSignal.timeout(15000)});
  if(!sent.ok||!(await sent.json()).ok)throw Error("report failed");
  await db(c,"ustoz_lesson_reports","?on_conflict=owner_id,lesson_date","POST",{owner_id:Number(c.owner),lesson_date:date,sent_at:new Date().toISOString()},"resolution=merge-duplicates,return=minimal");
