@@ -79,10 +79,11 @@ async function send(c,chat,text){
  const data=await r.json();if(!data.ok)throw Error("telegram response");
 }
 function rowsText(rows){
- return rows.length?rows.map(x=>"#"+x.id+" "+(x.status==="done"?"✅ ":x.task_state==="error"?"⚠️ ":x.task_state==="running"?"⚙️ ":"⏳ ")+x.body.slice(0,180)+(x.body.length>180?"…":"")).join("\n"):"Hozircha yozuv yo‘q.";
+ return rows.length?rows.map(x=>"#"+x.id+" "+(x.status==="done"?"✅ Tayyor: ":x.task_state==="error"?"⚠️ Xato: ":x.task_state==="running"?"⚙️ Tayyorlanmoqda: ":"⏳ Navbatda: ")+x.body.slice(0,180)+(x.body.length>180?"…":"")+(x.task_state==="error"&&x.task_error?"\n   "+x.task_error:"")).join("\n"):"Hozircha yozuv yo‘q.";
 }
 async function list(c,kind,extra=""){
- return db(c,"?owner_id=eq."+c.owner+"&kind=eq."+kind+extra+"&select=id,body,status,task_state,task_error&order=id.desc&limit=15");
+ const rows=await db(c,"?owner_id=eq."+c.owner+"&kind=eq."+kind+extra+"&select=id,body,status,task_state,task_error,task_result&order=id.desc&limit=15");
+ if(kind==="task"){const linked=rows.filter(x=>x.task_state==="running"&&x.task_result?.kind==="lesson_ref");for(const x of linked){const r=x.task_result;if(!Number.isSafeInteger(r.lesson_id))continue;const jobs=await table(c,"ustoz_lesson_jobs","?owner_id=eq."+c.owner+"&lesson_id=eq."+r.lesson_id+"&select=status,generation_state,generation_error&limit=1");const j=jobs[0];if(j){x.task_state=j.status==="queued"&&!j.generation_state?"queued":j.status==="error"?"error":"running";x.task_error=j.generation_error;}}}return rows;
 }
 async function reply(c,p,update){
  switch(p.action){

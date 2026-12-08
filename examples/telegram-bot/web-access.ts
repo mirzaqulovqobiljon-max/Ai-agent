@@ -36,7 +36,7 @@ Deno.serve(async req=>{
   const devices=await db("ustoz_web_devices",filter+"&select=owner_id&limit=1");
   if(devices.length!==1)return reply({error:"device_expired"},401);
   if(action==="logout"){await db("ustoz_web_devices",filter,"PATCH",{revoked:true});return reply({ok:true});}
-  if(action==="tasks"){const rows=await db("ustoz_bot_items","?owner_id=eq."+owner+"&select=id,kind,body,status,plan_date,created_at,task_state,task_error&order=id.desc&limit=100");return reply({data:rows});}
+  if(action==="tasks"){const rows=await db("ustoz_bot_items","?owner_id=eq."+owner+"&select=id,kind,body,status,plan_date,created_at,task_state,task_error,task_result&order=id.desc&limit=100");const linked=rows.filter(x=>x.task_state==="running"&&x.task_result?.kind==="lesson_ref");for(const x of linked){const r=x.task_result;if(!Number.isSafeInteger(r.lesson_id))continue;const jobs=await db("ustoz_lesson_jobs","?owner_id=eq."+owner+"&lesson_id=eq."+r.lesson_id+"&select=status,generation_state,generation_error&limit=1");const j=jobs[0];if(j){x.task_state=j.status==="queued"&&!j.generation_state?"queued":j.status==="error"?"error":"running";x.task_error=j.generation_error;}}return reply({data:rows.map(({task_result,...x})=>x)});}
   if(action==="submitTask"){
    const body=typeof b.body==="string"?b.body.trim().replace(/^\/task\s+/i,""):"";
    if(!body||body.length>1000||!Number.isSafeInteger(b.requestId)||b.requestId>=0)return reply({error:"task"},400);
@@ -54,7 +54,7 @@ Deno.serve(async req=>{
   }
   if(action==="prepareLesson"){
    if(typeof b.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||!Number.isSafeInteger(b.id)||b.id<=0)return reply({error:"lesson"},400);
-   const result=await db("rpc/ustoz_enqueue_lesson","","POST",{p_owner:Number(owner),p_date:b.date,p_lesson:b.id});return reply({data:result});
+   const result=await db("rpc/ustoz_web_prepare_lesson","","POST",{p_owner:Number(owner),p_date:b.date,p_lesson:b.id});return reply({data:result});
   }
   if(action==="lessons"){
    if(typeof b.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(b.date))return reply({error:"date"},400);
