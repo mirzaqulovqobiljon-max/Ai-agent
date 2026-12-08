@@ -71,10 +71,10 @@ async function taskAI(c,prompt){
 }
 async function runTask(c){
  const scope="?owner_id=eq."+c.owner+"&kind=eq.task&status=eq.pending";
- const rows=await db(c,"ustoz_bot_items",scope+"&task_state=eq.queued&select=id,body&order=id.asc&limit=1");
+ const rows=await db(c,"ustoz_bot_items",scope+"&task_state=eq.queued&task_updated_at=lte."+encodeURIComponent(new Date().toISOString())+"&select=id,body,task_attempts&order=id.asc&limit=1");
  if(!rows.length)return;
  const t=rows[0],f=scope+"&id=eq."+t.id;
- const claimed=await db(c,"ustoz_bot_items",f+"&task_state=eq.queued","PATCH",{task_state:"running",task_error:null,task_updated_at:new Date().toISOString()});
+ const claimed=await db(c,"ustoz_bot_items",f+"&task_state=eq.queued","PATCH",{task_state:"running",task_attempts:(t.task_attempts||0)+1,task_error:null,task_updated_at:new Date().toISOString()});
  if(!claimed.length)return;
  let message="";
  try{
@@ -105,6 +105,7 @@ async function runTask(c){
  if(!saved.length)return;
  }catch(err){
  const code=String(err?.message||"");console.error("USTOZ task:",/^(AI status \d+|NO_TEXTBOOK_MATCH|invalid material structure|database \d+|CLASS_OR_TOPIC|UNSUPPORTED_TASK)$/.test(code)?code:err?.name||"unknown");
+ if(/^AI status (429|500|502|503|504)$/.test(code)&&(t.task_attempts||0)<2){await db(c,"ustoz_bot_items",f+"&task_state=eq.running","PATCH",{task_state:"queued",task_error:"AI xizmati vaqtincha band. Avtomatik qayta urinish.",task_updated_at:new Date(Date.now()+120000).toISOString()});return;}
  const detail=/^AI status \d+$/.test(code)?"AI xizmati javob bermadi ("+code+").":code==="invalid material structure"?"AI natijasi slayd/test formatiga mos kelmadi. Qayta urinib ko‘ring.":/^database \d+$/.test(code)?"Bazaga murojaatda xato ("+code+").":code==="NO_TEXTBOOK_MATCH"?"Darslikdan mavzuga yetarli manba topilmadi.":code==="CLASS_OR_TOPIC"?"Sinf, fan yoki mavzu aniq emas.":code==="UNSUPPORTED_TASK"?"Bu turdagi vazifa avtomatik bajarilmaydi.":"AI material yaratishda xato yuz berdi. Qayta urinib ko‘ring.";
  await db(c,"ustoz_bot_items",f+"&task_state=eq.running","PATCH",{task_state:"error",task_error:detail,task_updated_at:new Date().toISOString()});
  message="⚠️ #"+t.id+" vazifa bajarilmadi. "+detail+"\n/retry "+t.id+" — qayta urinish.";

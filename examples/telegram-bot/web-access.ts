@@ -48,7 +48,7 @@ Deno.serve(async req=>{
   if(action==="retryTask"||action==="taskResult"){
    if(!Number.isSafeInteger(b.id)||b.id<=0)return reply({error:"id"},400);
    const q="?owner_id=eq."+owner+"&id=eq."+b.id+"&kind=eq.task";
-   if(action==="retryTask"){const rows=await db("ustoz_bot_items",q+"&status=eq.pending&or=(task_state.is.null,task_state.eq.error)","PATCH",{task_state:"queued",task_error:null,task_updated_at:now});return reply({ok:rows.length===1});}
+   if(action==="retryTask"){const rows=await db("ustoz_bot_items",q+"&status=eq.pending&or=(task_state.is.null,task_state.eq.error)","PATCH",{task_state:"queued",task_attempts:0,task_error:null,task_updated_at:now});return reply({ok:rows.length===1});}
    const rows=await db("ustoz_bot_items",q+"&task_state=eq.ready&select=task_result&limit=1");
    return rows.length?reply({data:rows[0].task_result}):reply({error:"not_ready"},404);
   }

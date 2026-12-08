@@ -122,7 +122,7 @@ async function reply(c,p,update){
  case "retryhelp":return "Masalan /retry 3 — bajarilmagan vazifani qayta navbatga qo‘yish.";
  case "retry":{
  const q="?owner_id=eq."+c.owner+"&id=eq."+p.id+"&kind=eq.task&status=eq.pending&or=(task_state.is.null,task_state.eq.error)";
- const rows=await db(c,q,"PATCH",{task_state:"queued",task_error:null,task_updated_at:new Date().toISOString()});
+ const rows=await db(c,q,"PATCH",{task_state:"queued",task_attempts:0,task_error:null,task_updated_at:new Date().toISOString()});
  return rows.length?"⏳ #"+p.id+" vazifa navbatga qaytarildi.":"Vazifa topilmadi yoki allaqachon navbatda/bajarilgan.";
  }
  case "done":{
