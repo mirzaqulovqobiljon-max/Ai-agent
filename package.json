@@ -1,0 +1,10 @@
+{
+  "name": "ustoz-ai",
+  "private": true,
+  "description": "USTOZ AI — shaxsiy pedagogik agent namunasi (testlar uchun, bog'liqliksiz)",
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
