@@ -74,6 +74,9 @@ async function runTask(c){
  const rows=await db(c,"ustoz_bot_items",scope+"&task_state=eq.queued&task_updated_at=lte."+encodeURIComponent(new Date().toISOString())+"&select=id,body,task_attempts&order=id.asc&limit=1");
  if(!rows.length)return;
  const t=rows[0],f=scope+"&id=eq."+t.id;
+ // Retry on a lower-cost alternate Gemini model without changing the primary model.
+ const alternate=env("GEMINI_FALLBACK_MODEL")||"gemini-3.5-flash-lite";
+ if((t.task_attempts||0)>0&&/^gemini-[A-Za-z0-9.-]+$/.test(alternate))c={...c,model:alternate};
  const claimed=await db(c,"ustoz_bot_items",f+"&task_state=eq.queued","PATCH",{task_state:"running",task_attempts:(t.task_attempts||0)+1,task_error:null,task_updated_at:new Date().toISOString()});
  if(!claimed.length)return;
  let message="";
@@ -95,10 +98,10 @@ async function runTask(c){
  const input=match?{period:match.period,class_name:match.class_name,subject:match.subject,topic:match.topic,source_excerpt:match.source_excerpt,rules:[...rules,"Vazifa: "+t.body]}:{period:1,class_name:Number.isInteger(grade)&&grade>=1&&grade<=11?grade+"-sinf":"",subject:typeof plan.subject==="string"?plan.subject.slice(0,100):"",topic:typeof plan.topic==="string"?plan.topic.slice(0,250):"",rules:[...rules,"Vazifa: "+t.body]};
  if(!input.class_name||!input.subject||!input.topic)throw Error("CLASS_OR_TOPIC");
  const materials=await generate(c,input);
- result={kind:"lesson",input:{period:input.period,class_name:input.class_name,subject:input.subject,topic:input.topic},materials};
+ result={kind:"lesson",ai_model:c.model,input:{period:input.period,class_name:input.class_name,subject:input.subject,topic:input.topic},materials};
  message="✅ #"+t.id+" vazifa bajarildi!\n"+input.topic+"\n📊 12 slayd, 10 test, metodlar va uyga vazifa tayyor.";
  }else if(plan?.kind==="text"&&textOK(plan.title)&&textOK(plan.text)){
- result={kind:"text",title:plan.title,text:plan.text};
+ result={kind:"text",ai_model:c.model,title:plan.title,text:plan.text};
  message="✅ #"+t.id+" vazifa bajarildi!\n"+plan.title+"\n"+plan.text.slice(0,2200);
  }else throw Error("UNSUPPORTED_TASK");
  const saved=await db(c,"ustoz_bot_items",f+"&task_state=eq.running","PATCH",{status:"done",task_state:"ready",task_result:result,task_error:null,task_updated_at:new Date().toISOString()});
