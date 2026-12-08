@@ -1,4 +1,5 @@
 // @ts-nocheck
+function serverKey(){try{const k=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default;if(typeof k==="string"&&k.startsWith("sb_secret_"))return k;}catch{}return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
 // Personal Telegram bot demo, one authorized owner; no external dependencies.
 // Deploy with verify_jwt=false ONLY for this webhook; secret header is checked below.
 const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar"];
@@ -26,7 +27,7 @@ function tomorrow(){
  const d=new Date(day()+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);
 }
 async function table(c,name,query="",method="GET",body,prefer="return=representation"){
- const r=await fetch(c.url+"/rest/v1/"+name+query,{method,headers:{apikey:c.key,Authorization:"Bearer "+c.key,"Content-Type":"application/json",Prefer:prefer},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const r=await fetch(c.url+"/rest/v1/"+name+query,{method,headers:{apikey:c.key,...(c.key.startsWith("sb_secret_")?{}:{Authorization:"Bearer "+c.key}),"Content-Type":"application/json",Prefer:prefer},...(body===undefined?{}:{body:JSON.stringify(body)})});
  if(!r.ok)throw Error("lesson database "+r.status);
  return r.status===204||prefer.includes("return=minimal")?[]:await r.json();
 }
@@ -51,12 +52,12 @@ function config(){
  const owner=Deno.env.get("TELEGRAM_OWNER_ID")||"";
  const secret=Deno.env.get("TELEGRAM_WEBHOOK_SECRET")||"";
  const url=Deno.env.get("SUPABASE_URL")||"";
- const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
+ const key=serverKey();
  if(!token||!/^\d+$/.test(owner)||!/^[-_A-Za-z0-9]{32,256}$/.test(secret)||!url||!key) return null;
  return {token,owner,secret,url,key};
 }
 async function db(c,query="",method="GET",body,prefer="return=representation"){
- const r=await fetch(c.url+"/rest/v1/ustoz_bot_items"+query,{method,headers:{apikey:c.key,Authorization:"Bearer "+c.key,"Content-Type":"application/json",Prefer:prefer},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const r=await fetch(c.url+"/rest/v1/ustoz_bot_items"+query,{method,headers:{apikey:c.key,...(c.key.startsWith("sb_secret_")?{}:{Authorization:"Bearer "+c.key}),"Content-Type":"application/json",Prefer:prefer},...(body===undefined?{}:{body:JSON.stringify(body)})});
  if(!r.ok)throw Error("database "+r.status);
  return r.status===204?[]:await r.json();
 }
