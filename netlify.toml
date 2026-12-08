@@ -1,4 +1,5 @@
 [build]
+  command = "node examples/telegram-bot/configure-web.cjs"
   publish = "examples/telegram-bot/web"
 
 [[headers]]
