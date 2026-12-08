@@ -1,9 +1,10 @@
 // @ts-nocheck
+function serverKey(){try{const k=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default;if(typeof k==="string"&&k.startsWith("sb_secret_"))return k;}catch{}return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
 // Separate scheduled Edge Function. One lesson per invocation to limit runtime.
 const env=(n)=>Deno.env.get(n)||"";
-const config=()=>({url:env("SUPABASE_URL"),key:env("SUPABASE_SERVICE_ROLE_KEY"),owner:env("TELEGRAM_OWNER_ID"),token:env("TELEGRAM_BOT_TOKEN"),secret:env("CRON_SECRET"),ai:env("GEMINI_API_KEY"),model:env("GEMINI_MODEL"),site:env("USTOZ_SITE_URL")});
+const config=()=>({url:env("SUPABASE_URL"),key:serverKey(),owner:env("TELEGRAM_OWNER_ID"),token:env("TELEGRAM_BOT_TOKEN"),secret:env("CRON_SECRET"),ai:env("GEMINI_API_KEY"),model:env("GEMINI_MODEL"),site:env("USTOZ_SITE_URL")});
 async function db(c,table,q="",method="GET",body,prefer="return=representation"){
- const r=await fetch(c.url+"/rest/v1/"+table+q,{method,headers:{apikey:c.key,Authorization:"Bearer "+c.key,"Content-Type":"application/json",Prefer:prefer},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const r=await fetch(c.url+"/rest/v1/"+table+q,{method,headers:{apikey:c.key,...(c.key.startsWith("sb_secret_")?{}:{Authorization:"Bearer "+c.key}),"Content-Type":"application/json",Prefer:prefer},...(body===undefined?{}:{body:JSON.stringify(body)})});
  if(!r.ok)throw Error("database "+r.status);
  return r.status===204||prefer.includes("return=minimal")?[]:await r.json();
 }
