@@ -7,6 +7,10 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2.49.4";
 // Only PUBLIC values. Never put service_role, AI keys, or bot token here.
 const URL_VALUE="YOUR_SUPABASE_PROJECT_URL";
 const PUBLISHABLE_KEY="YOUR_SUPABASE_PUBLISHABLE_KEY";
+// Public client configuration for this particular deployment only. Other teachers use their own environment variables.
+const ownSite=location.hostname==="aiustoz21.netlify.app";
+const configuredUrl=ownSite&&URL_VALUE.startsWith("YOUR_")?"https://jnmytmxmufdmypszovbp.supabase.co":URL_VALUE;
+const configuredKey=ownSite&&PUBLISHABLE_KEY.startsWith("YOUR_")?"sb_publishable_5J7bdh5wPfup19cmBXXZhA_jjR5fNX6":PUBLISHABLE_KEY;
 const el=id=>document.getElementById(id), status=t=>el("status").textContent=t;
 const add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
 const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
@@ -56,10 +60,10 @@ async function load(){
  }
 }
 el("leave").onclick=()=>{exitClass();document.querySelectorAll("#results > section").forEach(x=>x.hidden=false)};
-if(URL_VALUE.startsWith("https://")&&!PUBLISHABLE_KEY.startsWith("YOUR_")){
- sb=createClient(URL_VALUE,PUBLISHABLE_KEY,{auth:{flowType:"pkce"}});
+if(/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(configuredUrl)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(configuredKey)){
+ sb=createClient(configuredUrl,configuredKey,{auth:{flowType:"pkce"}});
  el("login").onclick=async()=>{const redirectTo=location.origin+location.pathname+"?date="+el("date").value;const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo}});if(error)status("Kirishda xato.");};
  el("logout").onclick=async()=>{++taskRequest;el("taskRows").replaceChildren();el("taskStatus").textContent="Hisobdan chiqilmoqda.";const {error}=await sb.auth.signOut();el("results").replaceChildren();exitClass();status(error?"Chiqishda xato.":"Hisobdan chiqildi.");};
  el("load").onclick=load;el("refreshTasks").onclick=refreshTasks;sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){++taskRequest;el("taskRows").replaceChildren();el("results").replaceChildren();el("taskStatus").textContent="Avval hisobga kiring.";}else setTimeout(refreshTasks,0);});setInterval(refreshTasks,15000);document.addEventListener("visibilitychange",refreshTasks);await refreshTasks();await load();
-}else status("Sozlash kerak: lessons.html ichida loyiha URL va public publishable keyni kiriting.");
+}else status("Sozlash kerak: Netlify public konfiguratsiyasini tekshiring.");
 </script></body></html>
