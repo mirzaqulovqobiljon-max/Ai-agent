@@ -1,0 +1,2 @@
+# USTOZ AI Android
+Android 6+ test APK. Phone and Android board. Bundled latest lessons UI; only existing authorized Supabase API is allowed. Copy the Telegram /web pairing link into the app. Board mode hides teacher details. HTML export uses system document picker. Internet required for synchronization. Build via GitHub Actions. Debug signing only; future updates require a stable private signing key. Do not commit secrets.

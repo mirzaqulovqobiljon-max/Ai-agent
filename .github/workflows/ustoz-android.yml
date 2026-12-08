@@ -1,0 +1,35 @@
+name: USTOZ AI Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/android-app/**'
+      - '.github/workflows/ustoz-android.yml'
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build and verify APK
+        run: bash examples/android-app/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: USTOZ-AI-Android-APK
+          path: examples/android-app/dist/
+          if-no-files-found: error
+      - name: Publish signed test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ustoz-android-test-${GITHUB_RUN_ID}"
+          gh release create "$tag" examples/android-app/dist/USTOZ-AI-1.0.apk examples/android-app/dist/SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "USTOZ AI Android 1.0 test" --notes "Android 6+, phone and Android interactive board. Debug-signed test build; not a stable production signing key. Pair using the private /web link from the Telegram bot. Internet is required for account sync."
