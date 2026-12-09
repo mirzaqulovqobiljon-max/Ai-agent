@@ -32,6 +32,22 @@ rep('}el("androidPair").onsubmit','}\n'+"\nconst offlineKey=\"ustoz_offline_v11\
 rep('};start();','};initApp();start();')
 rep('el("pairValue").value="";location.replace','el("pairValue").value="";forget();location.replace')
 
+
+# 1.1.1: older interactive-board WebView compatibility.
+rep('<p id="status" class="status" aria-live="polite"></p>','<p id="status" class="status" aria-live="polite"></p><button id="startupRetry" hidden>Ilovani qayta yuklash</button>')
+rep('<script type="module">','<script>'+"\n(function(){\n var ready=false;\n function showError(){if(ready)return;var c=document.getElementById(\"connection\"),s=document.getElementById(\"status\");if(c)c.textContent=\"Ishga tushirishda xato\";if(s)s.textContent=\"Ilovani qayta oching. Muammo davom etsa Android System WebView yoki Chrome yangilanishini tekshiring.\";var r=document.getElementById(\"startupRetry\");if(r)r.hidden=false;}\n window.addEventListener(\"error\",showError);\n window.addEventListener(\"unhandledrejection\",showError);\n window.ustozStartupReady=function(){ready=true;};\n if(!Object.fromEntries)Object.fromEntries=function(entries){var o={};for(var i=0;i<entries.length;i++)o[entries[i][0]]=entries[i][1];return o;};\n if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};\n if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);for(var i=0;i<arguments.length;i++)this.appendChild(typeof arguments[i]===\"string\"?document.createTextNode(arguments[i]):arguments[i]);};\n if(!Element.prototype.append)Element.prototype.append=function(){for(var i=0;i<arguments.length;i++)this.appendChild(typeof arguments[i]===\"string\"?document.createTextNode(arguments[i]):arguments[i]);};\n if(!Element.prototype.closest)Element.prototype.closest=function(sel){var e=this;while(e){if((e.matches||e.webkitMatchesSelector).call(e,sel))return e;e=e.parentElement;}return null;};\n var retry=document.getElementById(\"startupRetry\");if(retry)retry.onclick=function(){location.reload();};\n setTimeout(showError,12000);\n})();\n"+'</script><script type="module">')
+rep('const today=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));\nconst todayDate=today.year+"-"+today.month+"-"+today.day;','const todayDate=new Date(Date.now()+5*60*60*1000).toISOString().slice(0,10);')
+rep('?date:tomorrowDate;','?date:todayDate;')
+rep('async function start(){reset();','async function start(){reset();window.ustozStartupReady();')
+rep('Namuna darslar bosh sahifada. Shaxsiy darslar uchun qurilmani bir marta bog‘lang.','Shaxsiy darslarni ochish uchun botdagi /web havolasi bilan qurilmani bog‘lang.')
+# Android uses the bundled site origin only; remove unused web-only Google import.
+a=s.index(' else{try{const {createClient}=await import(')
+b=s.index(' setInterval(',a)
+s=s[:a]+s[b:]
+# Pair directly over the authenticated existing endpoint; no fragment reload race.
+rep('el("pairValue").value="";forget();location.replace("https://aiustoz21.netlify.app/lessons.html#pair="+code);location.reload();','el("pairValue").value="";forget();pairAndroid(code);')
+rep('};initApp();start();','};async function pairAndroid(code){status("Qurilma bog‘lanmoqda…");try{const r=await api("pair",{code});if(!/^[a-f0-9]{64}$/.test(r.token))throw Error();token=r.token;localStorage.setItem(storeKey,token);connected();await refreshTasks();await load();}catch(e){status("Bog‘lash amalga oshmadi. Internetni tekshirib, botdan yangi /web havolasini oling.");}}initApp();start().catch(function(){el("connection").textContent="Ishga tushirishda xato";status("Ilovani qayta oching.");el("startupRetry").hidden=false;});')
+
 # Use only packaged scripts and the restricted API. No dynamic external libraries.
 (dest/'lessons.html').write_text(s)
 (dest/'index.html').write_text('<!doctype html><html lang="uz"><meta charset="utf-8"><title>USTOZ AI</title><a href="/lessons.html">Darslarni ochish</a></html>')

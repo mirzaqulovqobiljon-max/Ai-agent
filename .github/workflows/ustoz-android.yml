@@ -36,4 +36,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="ustoz-android-test-${GITHUB_RUN_ID}"
-          gh release create "$tag" examples/android-app/dist/USTOZ-AI-1.1.apk examples/android-app/dist/SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "USTOZ AI Android 1.1 test" --notes "Android 6+, phone and Android interactive board. Debug-signed test build; not a stable production signing key. Pair using the private /web link from the Telegram bot. Internet is required for account sync; previously saved lessons can be opened offline. Reinstall may be needed because this test build uses a fresh signing key."
+          gh release create "$tag" examples/android-app/dist/USTOZ-AI-1.1.1.apk examples/android-app/dist/SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "USTOZ AI Android 1.1.1 test" --notes "Android 6+, phone and Android interactive board. Debug-signed test build; not a stable production signing key. Pair using the private /web link from the Telegram bot. Internet is required for account sync; previously saved lessons can be opened offline. Reinstall may be needed because this test build uses a fresh signing key."
