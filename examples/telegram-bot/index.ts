@@ -146,9 +146,9 @@ function qmsg(c,chat_id,text,extra={}){return tg(c,"sendMessage",{chat_id,text,.
 function groupExtra(a){return a.thread_id?{message_thread_id:a.thread_id}:{};}
 async function quizUpdates(c){
  const info=await tg(c,"getWebhookInfo");
- if(info.allowed_updates?.length && ["message","poll","poll_answer"].some(x=>!info.allowed_updates.includes(x))){
+ if(info.allowed_updates?.length && ["message","poll","poll_answer","my_chat_member","callback_query"].some(x=>!info.allowed_updates.includes(x))){
   if(!info.url||!info.url.startsWith("https://"))throw Error("quiz webhook unavailable");
-  await tg(c,"setWebhook",{url:info.url,secret_token:c.secret,allowed_updates:[...new Set([...info.allowed_updates,"message","poll","poll_answer"])],max_connections:info.max_connections||40,drop_pending_updates:false});
+  await tg(c,"setWebhook",{url:info.url,secret_token:c.secret,allowed_updates:[...new Set([...info.allowed_updates,"message","poll","poll_answer","my_chat_member","callback_query"])],max_connections:info.max_connections||40,drop_pending_updates:false});
  }
 }
 async function assignment(c,code){return (await table(c,QA,"?code=eq."+code+"&limit=1"))[0];}
@@ -159,27 +159,138 @@ async function summary(c,a){
 }
 function groupText(a,stats){
  const b=quizBank[a.class_code];
- return "📝 "+b.label+" • Informatika testi\n\nMavzular:\n"+b.topics.map(x=>"• "+x).join("\n")+"\n\n10 ta oson savol · Har biriga 60 soniya\nTestni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+"\n\nHavola 7 kun amal qiladi.";
+ return "📣 DIQQAT, AZIZ O‘QUVCHILAR!\n\n🎓 21-maktab informatika fani o‘qituvchisi Mirzaqulov Qobiljon ustozning "+b.label+" sinfi uchun testi tayyor!\n\n📚 Takrorlash uchun oxirgi 3 mavzu:\n"+b.topics.map(x=>"• "+x).join("\n")+"\n\n📝 10 ta oson savol, 4 ta javob varianti.\n⏱ Har biriga 60 soniya · Maksimal 10 ball.\n💪 Savollarni diqqat bilan o‘qing va mustaqil ishlang.\n\n▶️ Pastdagi tugmani bosing. Testni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+"\n\nHavola 7 kun amal qiladi.";
 }
 function mark(a,username){return {inline_keyboard:[[{text:"▶️ Testni boshlash",url:"https://t.me/"+username+"?start=q"+a.code}]]};}
 async function updateGroup(c,a){
  if(!a.message_id)return;
  try{const bot=await tg(c,"getMe");await tg(c,"editMessageText",{chat_id:a.chat_id,message_id:a.message_id,text:groupText(a,await summary(c,a)),reply_markup:mark(a,bot.username)});}catch{/* group message may have been deleted; /natija can still report */}
 }
-async function createAssignment(c,m,code,updateId){
- const b=quizBank[code];if(!b){await qmsg(c,m.chat.id,"Sinfni tanlang: /test 6a, /test 7a, /test 7b, /test 8a, /test 9a yoki /test 9b.");return;}
- await quizUpdates(c);
+const QG="ustoz_quiz_groups";
+const GROUP_TYPES=["group","supergroup"];
+const botPresent=x=>["member","administrator","creator","restricted"].includes(x?.status)&&!(x?.status==="restricted"&&!x.is_member);
+const isAdminStatus=x=>["administrator","creator"].includes(x?.status);
+const gfilter=chat=>"?chat_id=eq."+chat;
+function classFromTitle(title){
+ const t=String(title||"").normalize("NFKC").toLowerCase().replace(/[а]/g,"a").replace(/[б]/g,"b").replace(/[’‘'"“”«»]/g," ").replace(/[–—−]/g,"-");
+ const found=new Set();
+ for(const m of t.matchAll(/(?:^|[^\p{L}\p{N}])([6789])[\s-]*(?:sinf[\s-]*)?([ab])(?=$|[^\p{L}\p{N}])/gu)){
+  const code=m[1]+m[2];if(quizBank[code])found.add(code);
+ }
+ if(found.size===1)return [...found][0];
+ if(found.size>1)return null;
+ const grades=[...t.matchAll(/(?:^|[^\p{L}\p{N}])([68])[\s-]*sinf(?=$|[^\p{L}\p{N}])/gu)].map(m=>m[1]+"a");
+ if(grades.length===1&&!/(?:^|[^\p{L}\p{N}])[79](?=$|[^\p{L}\p{N}])/u.test(t))return grades[0];
+ return null;
+}
+async function groupRow(c,chat){
+ let row=(await table(c,QG,gfilter(chat.id)+"&limit=1"))[0];
+ if(!row)row=(await table(c,QG,"?on_conflict=chat_id","POST",{chat_id:chat.id,class_code:classFromTitle(chat.title)},"resolution=ignore-duplicates,return=representation"))[0]||(await table(c,QG,gfilter(chat.id)+"&limit=1"))[0];
+ return row;
+}
+async function groupAdmin(c,chat,user,senderChat){
+ if(String(user)===c.owner)return true;
+ if(senderChat&&String(senderChat.id)===String(chat))return true;
+ if(!Number.isSafeInteger(user))return false;
+ const m=await tg(c,"getChatMember",{chat_id:chat,user_id:user}).catch(()=>null);
+ if(isAdminStatus(m))return true;
+ const admins=await tg(c,"getChatAdministrators",{chat_id:chat}).catch(()=>[]);
+ return admins.some(x=>String(x.user?.id)===String(user));
+}
+function classPicker(){
+ const keys=Object.keys(quizBank);return {inline_keyboard:[keys.slice(0,2),keys.slice(2,4),keys.slice(4,6)].map(row=>row.map(key=>({text:quizBank[key].label+" sinf",callback_data:"quizclass:"+key})))};
+}
+function promotionText(row,admin){
+ const cls=row.class_code?quizBank[row.class_code].label+" sinfi":"sinf";
+ return "📣 DIQQAT, AZIZ O‘QUVCHILAR!\n\n"
+ +"🎓 Yozyovon tumani 21-maktab informatika fani o‘qituvchisi Mirzaqulov Qobiljon ustozning test sinovlariga tayyorlaning!\n\n"
+ +"📚 "+cls+" uchun oxirgi 3 ta mavzuni takrorlang: darslik va daftarlaringizni ko‘rib chiqing.\n"
+ +"📝 Test: 10 ta oson savol, 4 tadan javob varianti.\n"
+ +"⏱ Har savolga 60 soniya. Maksimal natija — 10 ball.\n"
+ +"💪 O‘z bilimingizni sinang, savollarni diqqat bilan o‘qing va mustaqil javob bering!\n\n"
+ +"▶️ Test e’lon qilingach, «Testni boshlash» tugmasini bosing. Guruhda umumiy natijalar yangilanadi.\n\n"
+ +(row.class_code?"✅ Sinf: "+cls+".":"👨‍🏫 Sinf rahbari yoki administrator: quyidan sinfni tanlang.")
+ +(!admin?"\n⚠️ Test ishlashi uchun botni guruh administratoriga aylantiring.": "");
+}
+async function sendPromotion(c,chat,row,admin){
+ if(row.welcome_state==="sent")return;
+ if(row.welcome_state==="sending"&&Date.now()-Date.parse(row.updated_at)>120000)
+  row=(await table(c,QG,gfilter(chat.id)+"&welcome_state=eq.sending","PATCH",{welcome_state:"new",updated_at:now()}))[0]||row;
+ const claim=(await table(c,QG,gfilter(chat.id)+"&welcome_state=eq.new","PATCH",{welcome_state:"sending",updated_at:now()}))[0];if(!claim)return;
+ try{
+  const post=await qmsg(c,chat.id,promotionText(row,admin),{reply_markup:classPicker()});
+  await table(c,QG,gfilter(chat.id),"PATCH",{welcome_state:"sent",welcome_message_id:post.message_id,updated_at:now()});
+ }catch(e){await table(c,QG,gfilter(chat.id),"PATCH",{welcome_state:"new",updated_at:now()});throw e;}
+}
+async function onboarding(c,chat,updateId,botStatus){
+ if(!GROUP_TYPES.includes(chat.type))return;
+ await quizUpdates(c).catch(()=>{});
+ const row=await groupRow(c,chat);
+ let status=botStatus;
+ if(!status){const bot=await tg(c,"getMe");status=await tg(c,"getChatMember",{chat_id:chat.id,user_id:bot.id}).catch(()=>null);}
+ await sendPromotion(c,chat,row,isAdminStatus(status));
+ if(row.class_code&&isAdminStatus(status))await createAssignment(c,{chat},row.class_code,updateId,true);
+}
+async function quizGroupEvents(c,u){
+ const ev=u.my_chat_member;
+ if(ev&&GROUP_TYPES.includes(ev.chat?.type)){
+  if(botPresent(ev.new_chat_member)){
+   // Called when the bot is added, and again when elevated to administrator.
+   if(!botPresent(ev.old_chat_member)||isAdminStatus(ev.new_chat_member)&&!isAdminStatus(ev.old_chat_member))
+    await onboarding(c,ev.chat,u.update_id,ev.new_chat_member);
+  }else if(botPresent(ev.old_chat_member)){
+   await table(c,QG,gfilter(ev.chat.id),"PATCH",{welcome_state:"new",welcome_message_id:null,publishing:false,updated_at:now()});
+  }
+  return true;
+ }
+ const m=u.message;
+ if(m&&GROUP_TYPES.includes(m.chat?.type)&&Array.isArray(m.new_chat_members)&&m.new_chat_members.some(x=>x.is_bot)){
+  const bot=await tg(c,"getMe");
+  if(m.new_chat_members.some(x=>String(x.id)===String(bot.id)))await onboarding(c,m.chat,u.update_id);
+  return true;
+ }
+ const cb=u.callback_query;
+ if(cb&&typeof cb.data==="string"&&cb.data.startsWith("quizclass:")){
+  const chat=cb.message?.chat,key=cb.data.slice(10);
+  if(!chat||!GROUP_TYPES.includes(chat.type)||!quizBank[key]){await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:"Bu tugma sinf guruhida ishlaydi.",show_alert:true}).catch(()=>{});return true;}
+  if(!await groupAdmin(c,chat.id,cb.from?.id,null)){await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:"Sinfni faqat guruh administratori tanlaydi.",show_alert:true}).catch(()=>{});return true;}
+  await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:quizBank[key].label+" tanlandi."}).catch(()=>{});
+  await createAssignment(c,{chat},key,u.update_id,false);
+  return true;
+ }
+ return false;
+}
+async function createAssignment(c,m,code,updateId,automatic=false){
+ const b=quizBank[code];if(!b){await qmsg(c,m.chat.id,"👨‍🏫 Sinfni tanlang. Test faqat shu sinf guruhiga yuboriladi.",{reply_markup:classPicker()});return;}
+ await quizUpdates(c).catch(()=>{});
+ let row=await groupRow(c,m.chat);
+ if(row.class_code!==code){row=(await table(c,QG,gfilter(m.chat.id),"PATCH",{class_code:code,updated_at:now()}))[0]||row;}
  const bot=await tg(c,"getMe");
  const member=await tg(c,"getChatMember",{chat_id:m.chat.id,user_id:bot.id}).catch(()=>null);
- if(!["administrator","creator"].includes(member?.status)){await qmsg(c,m.chat.id,"Testga faqat shu guruh a’zolari kirishini tekshirish uchun botni guruh administratori qiling (ortiqcha huquqlar shart emas), keyin /test "+code+" yuboring.");return;}
- let a=(await table(c,QA,"?source_update_id=eq."+updateId+"&limit=1"))[0];
- if(!a){
-  const row={code:crypto.randomUUID().replace(/-/g,""),class_code:code,chat_id:m.chat.id,thread_id:m.is_topic_message?m.message_thread_id:null,source_update_id:updateId};
-  a=(await table(c,QA,"?on_conflict=source_update_id","POST",row,"resolution=ignore-duplicates,return=representation"))[0]||(await table(c,QA,"?source_update_id=eq."+updateId+"&limit=1"))[0];
+ if(!isAdminStatus(member)){
+  if(!automatic)await qmsg(c,m.chat.id,"✅ "+b.label+" sinfi tanlandi! Botni administrator qiling. Shundan keyin test avtomatik e’lon qilinadi. Agar chiqmasa /test "+code+" yozing.");
+  return;
  }
- if(a.message_id)return;
- const post=await qmsg(c,a.chat_id,groupText(a,await summary(c,a)),{...groupExtra(a),reply_markup:mark(a,bot.username)});
- await table(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id});
+ if(row.publishing&&Date.now()-Date.parse(row.updated_at)>120000)
+  row=(await table(c,QG,gfilter(m.chat.id)+"&publishing=eq.true","PATCH",{publishing:false,updated_at:now()}))[0]||row;
+ const lock=(await table(c,QG,gfilter(m.chat.id)+"&publishing=eq.false","PATCH",{publishing:true,updated_at:now()}))[0];
+ if(!lock)return;
+ try{
+  const activeQuery="?chat_id=eq."+m.chat.id+"&class_code=eq."+code+"&expires_at=gt."+encodeURIComponent(now())+"&order=created_at.desc&limit=1";
+  let a=(await table(c,QA,activeQuery))[0];
+  if(a?.message_id){
+   if(!automatic)await qmsg(c,m.chat.id,"📚 "+b.label+" sinfi testi allaqachon faol. Aziz o‘quvchilar, Mirzaqulov Qobiljon ustozning testini ishlashni unutmang!",{...groupExtra(a),reply_markup:mark(a,bot.username)});
+   return;
+  }
+  if(!a)a=(await table(c,QA,"?source_update_id=eq."+updateId+"&limit=1"))[0];
+  if(!a){
+   const insert={code:crypto.randomUUID().replace(/-/g,""),class_code:code,chat_id:m.chat.id,thread_id:m.is_topic_message?m.message_thread_id:null,source_update_id:updateId};
+   a=(await table(c,QA,"?on_conflict=source_update_id","POST",insert,"resolution=ignore-duplicates,return=representation"))[0]||(await table(c,QA,"?source_update_id=eq."+updateId+"&limit=1"))[0];
+  }
+  if(!a||String(a.chat_id)!==String(m.chat.id)||a.class_code!==code||a.message_id)return;
+  const post=await qmsg(c,a.chat_id,groupText(a,await summary(c,a)),{...groupExtra(a),reply_markup:mark(a,bot.username)});
+  await table(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id});
+ }finally{await table(c,QG,gfilter(m.chat.id),"PATCH",{publishing:false,updated_at:now()});}
 }
 async function isMember(c,a,user){
  const member=await tg(c,"getChatMember",{chat_id:a.chat_id,user_id:user}).catch(()=>null);
@@ -238,6 +349,7 @@ async function enterQuiz(c,m,code){
  await updateGroup(c,a);
 }
 async function quizRoute(c,u){
+ if(await quizGroupEvents(c,u))return true;
  const p=u.poll,answer=u.poll_answer;
  if(p||answer){
   const pollId=String(p?.id||answer?.poll_id||"");if(!/^[A-Za-z0-9_-]{1,128}$/.test(pollId))return true;
@@ -261,10 +373,11 @@ async function quizRoute(c,u){
  if(m.chat.type==="private"){
   const user=m.from.id;if(String(m.chat.id)!==String(user))return true;
   if(what==="start"&&/^q[a-f0-9]{32}$/.test(arg)){await enterQuiz(c,m,arg.slice(1));return true;}
+  if(what==="start"&&owner&&!arg){await quizUpdates(c).catch(()=>{});return false;}
   if(what==="testlar"&&owner){
    await quizUpdates(c);const bot=await tg(c,"getMe");
    const rows=Object.entries(quizBank).map(([key,b])=>[{text:b.label+" • Testni guruhga yuborish",url:"https://t.me/"+bot.username+"?startgroup=quiz"+key}]);
-   await qmsg(c,user,"📚 6 ta sinf uchun 10 tadan test tayyor.\nSinfni tanlang, tegishli guruhni oching. Bot guruhda administrator bo‘lishi kerak. Agar test avtomatik chiqmasa, guruhga /test 6a (tegishli sinf kodi bilan) yozing."+(!bot.can_join_groups?"\n⚠️ BotFather orqali /setjoingroups ni yoqing.":""),{reply_markup:{inline_keyboard:rows}});return true;
+   await qmsg(c,user,"📚 6 ta sinf uchun 10 tadan test tayyor.\nSinfni tanlang, tegishli guruhni oching. Botni guruhga qo‘shing va administrator qiling. Sinf nomi aniqlansa test avtomatik e’lon qilinadi, aks holda guruh administratori sinfni tanlaydi."+(!bot.can_join_groups?"\n⚠️ BotFather orqali /setjoingroups ni yoqing.":""),{reply_markup:{inline_keyboard:rows}});return true;
   }
   if(what==="davom"||what==="ulash"){
    const s=(await table(c,QT,"?user_id=eq."+user+"&state="+(what==="ulash"?"eq.done":"neq.done")+"&order=updated_at.desc&limit=1"))[0];
@@ -281,11 +394,17 @@ async function quizRoute(c,u){
   }
   return false;
  }
- if(!["group","supergroup"].includes(m.chat.type)||!owner)return false;
- if(what==="test"||(what==="start"&&/^quiz[6789][ab]$/.test(arg))){
-  await createAssignment(c,m,what==="test"?arg.replace("-",""):arg.slice(4),u.update_id);return true;
+ if(!GROUP_TYPES.includes(m.chat.type))return false;
+ if(what==="test"||what==="start"){
+  if(!await groupAdmin(c,m.chat.id,m.from?.id,m.sender_chat))return true;
+  if(what==="start"&&!arg){await onboarding(c,m.chat,u.update_id);return true;}
+  if(what==="start"&&!/^quiz[6789][ab]$/.test(arg))return true;
+  const row=await groupRow(c,m.chat);
+  const code=what==="test"?(arg?arg.replace("-",""):row.class_code||classFromTitle(m.chat.title)):arg.slice(4);
+  await createAssignment(c,m,code,u.update_id);return true;
  }
  if(what==="natija"){
+  if(!await groupAdmin(c,m.chat.id,m.from?.id,m.sender_chat))return true;
   const a=(await table(c,QA,"?chat_id=eq."+m.chat.id+"&order=created_at.desc&limit=1"))[0];
   await qmsg(c,m.chat.id,a?quizBank[a.class_code].label+" • "+await summary(c,a):"Bu guruhda hali test yo‘q.",m.is_topic_message?{message_thread_id:m.message_thread_id}:{});return true;
  }
