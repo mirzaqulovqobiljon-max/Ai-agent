@@ -2,7 +2,7 @@
 function serverKey(){try{const k=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default;if(typeof k==="string"&&k.startsWith("sb_secret_"))return k;}catch{}return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
 // Personal Telegram bot demo, one authorized owner; no external dependencies.
 // Deploy with verify_jwt=false ONLY for this webhook; secret header is checked below.
-const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi","📝 Sinflar uchun testlar","👥 Sinf guruhlari nazorati"];
+const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi","📝 Sinflar uchun testlar","👥 Sinf guruhlari nazorati","📊 Test natijalari"];
 function parse(text){
  const t=text.trim();
  const labels=MENU;
@@ -21,7 +21,7 @@ function parse(text){
  return {action:"help"};
 }
 const catalog = ["Kunlik ish rejasi", "Ertangi darslarni tayyorlash", "Test va taqdimot", "BSB/CHSB eslatmalari", "Haftalik hisobot", "Attestatsiya mashg‘ulotlari"];
-const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]],[MENU[9]],[MENU[10]]],resize_keyboard:true};
+const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]],[MENU[9]],[MENU[10]],[MENU[11]]],resize_keyboard:true};
 const instructions = "Vazifa yozing yoki /task matn yuboring. /plan matn — bugungi rejaga qo‘shish. /service matn — yangi xizmat taklifi. /rule matn — qo‘shimcha ko‘rsatma. /done ID — vazifa/reja bajarildi. /today /tasks /services /rules — ro‘yxatlar.";
 function day(){const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function tomorrow(){
@@ -87,7 +87,7 @@ async function list(c,kind,extra=""){
 }
 async function reply(c,p,update){
  switch(p.action){
- case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.\n\n📝 Sinflar uchun testlar — 6 ta sinfga 10 tadan testni Telegram guruhlariga yuborish. /testlar\n\n👥 Sinf guruhlari nazorati — bot qaysi sinflarga qo‘shilganini, adminligini va test holatini tekshirish. /guruhlar";
+ case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.\n\n📝 Sinflar uchun testlar — 6 ta sinfga 10 tadan testni Telegram guruhlariga yuborish. /testlar\n\n👥 Sinf guruhlari nazorati — bot qaysi sinflarga qo‘shilganini, adminligini va test holatini tekshirish. /guruhlar\n\n📊 Test natijalari — barcha sinflarning boshlagan va yakunlagan ishtirokchilari. /testnatija";
  case "web":{
  const site=new URL(Deno.env.get("USTOZ_SITE_URL")||"");if(site.protocol!=="https:")return "Sayt manzili sozlanmagan.";
  const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -400,6 +400,57 @@ async function groupStatusReport(c){
  return text;
 }
 
+
+async function resultPages(c,name,query){
+ const out=[];
+ // Stable paging avoids the Data API row cap. Stop rather than silently undercount.
+ for(let offset=0;offset<100000;offset+=500){
+  const page=await table(c,name,query+"&limit=500&offset="+offset);
+  out.push(...page);
+  if(page.length<500)return out;
+ }
+ throw Error("quiz report limit reached");
+}
+async function allQuizResults(c){
+ const [assignments,attempts]=await Promise.all([
+  resultPages(c,QA,"?select=code,class_code,message_id&order=code.asc"),
+  resultPages(c,QT,"?select=code,user_id,state,score&order=code.asc,user_id.asc")
+ ]);
+ const classes=new Map(Object.keys(quizBank).map(key=>[key,{posted:0,students:new Map()}]));
+ const byCode=new Map();
+ for(const a of assignments){
+  const s=classes.get(a.class_code);if(!s)continue;
+  byCode.set(a.code,a.class_code);if(a.message_id!=null)s.posted++;
+ }
+ // A repeated test from another group of the same class counts as one account.
+ for(const a of attempts){
+  const s=classes.get(byCode.get(a.code));if(!s)continue;
+  const uid=String(a.user_id);
+  let p=s.students.get(uid);if(!p){p={done:false,best:null};s.students.set(uid,p);}
+  if(a.state==="done"){p.done=true;p.best=Math.max(p.best??0,Number(a.score)||0);}
+ }
+ let started=0,finished=0,full=0,published=0,body="";
+ for(const [key,s] of classes){
+  const students=[...s.students.values()],done=students.filter(x=>x.done);
+  const max=done.filter(x=>x.best===10).length;
+  const avg=done.length?(done.reduce((total,x)=>total+x.best,0)/done.length).toFixed(1):"—";
+  started+=students.length;finished+=done.length;full+=max;published+=s.posted?1:0;
+  body+=(done.length?"✅":students.length?"⏳":s.posted?"📝":"❌")+" "+quizBank[key].label+" sinf\n";
+  if(!s.posted)body+="   Test e’lon qilinmagan.\n";
+  body+="   Boshlagan: "+students.length+" | Yakunlagan: "+done.length+"\n"
+  +"   Yakunlamagan: "+(students.length-done.length)+" | O‘rtacha: "+(done.length?avg+"/10":"—")+"\n"
+  +"   10/10: "+max+" nafar\n\n";
+ }
+ const date=new Intl.DateTimeFormat("uz-UZ",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date());
+ return "📊 INFORMATIKA TEST NATIJALARI\n"+date+" (Toshkent vaqti)\n\n"
+ +"🏫 Test e’lon qilingan sinflar: "+published+"/6\n"
+ +"👥 Boshlagan: "+started+"\n"
+ +"✅ Yakunlagan: "+finished+"\n"
+ +"⏳ Yakunlamagan: "+(started-finished)+"\n"
+ +"🏆 10/10 olgan: "+full+"\n\n"+body
+ +"ℹ️ Barcha e’lon qilingan testlar bo‘yicha. Bir sinfda takroriy ishtirok bitta Telegram hisob sifatida sanaladi; ball eng yuqori yakunlangan natijadan olinadi.\n\n🔄 Yangilash: /testnatija";
+}
+
 async function quizRoute(c,u){
  if(await quizGroupEvents(c,u))return true;
  const p=u.poll,answer=u.poll_answer;
@@ -419,13 +470,14 @@ async function quizRoute(c,u){
  const m=u.message;if(!m||typeof m.text!=="string")return false;
  const owner=String(m.from?.id)===c.owner;
  const entered=m.text.trim();
- const t=owner&&m.chat.type==="private"?(entered===MENU[9]?"/testlar":entered===MENU[10]?"/guruhlar":entered):entered;
- const cmd=t.match(/^\/(start|test|testlar|natija|davom|ulash|guruhlar)(?:@\w+)?(?:\s+([\w-]+))?$/i);if(!cmd)return false;
+ const t=owner&&m.chat.type==="private"?(entered===MENU[9]?"/testlar":entered===MENU[10]?"/guruhlar":entered===MENU[11]?"/testnatija":entered):entered;
+ const cmd=t.match(/^\/(start|test|testlar|natija|davom|ulash|guruhlar|testnatija)(?:@\w+)?(?:\s+([\w-]+))?$/i);if(!cmd)return false;
  const what=cmd[1].toLowerCase(),arg=(cmd[2]||"").toLowerCase();
  if(m.chat.type==="private"){
   const user=m.from.id;if(String(m.chat.id)!==String(user))return true;
   if(what==="start"&&/^q[a-f0-9]{32}$/.test(arg)){await enterQuiz(c,m,arg.slice(1));return true;}
   if(what==="start"&&owner&&!arg){await quizUpdates(c).catch(()=>{});return false;}
+  if((what==="testnatija"||what==="natija")&&owner){await send(c,user,await allQuizResults(c));return true;}
   if(what==="guruhlar"&&owner){await send(c,user,await groupStatusReport(c));return true;}
   if(what==="testlar"&&owner){
    await quizUpdates(c);const bot=await tg(c,"getMe");
