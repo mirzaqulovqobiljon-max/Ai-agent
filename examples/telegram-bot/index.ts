@@ -2,7 +2,7 @@
 function serverKey(){try{const k=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default;if(typeof k==="string"&&k.startsWith("sb_secret_"))return k;}catch{}return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
 // Personal Telegram bot demo, one authorized owner; no external dependencies.
 // Deploy with verify_jwt=false ONLY for this webhook; secret header is checked below.
-const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi"];
+const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi","📝 Sinflar uchun testlar"];
 function parse(text){
  const t=text.trim();
  const labels=MENU;
@@ -21,7 +21,7 @@ function parse(text){
  return {action:"help"};
 }
 const catalog = ["Kunlik ish rejasi", "Ertangi darslarni tayyorlash", "Test va taqdimot", "BSB/CHSB eslatmalari", "Haftalik hisobot", "Attestatsiya mashg‘ulotlari"];
-const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]]],resize_keyboard:true};
+const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]],[MENU[9]]],resize_keyboard:true};
 const instructions = "Vazifa yozing yoki /task matn yuboring. /plan matn — bugungi rejaga qo‘shish. /service matn — yangi xizmat taklifi. /rule matn — qo‘shimcha ko‘rsatma. /done ID — vazifa/reja bajarildi. /today /tasks /services /rules — ro‘yxatlar.";
 function day(){const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function tomorrow(){
@@ -87,7 +87,7 @@ async function list(c,kind,extra=""){
 }
 async function reply(c,p,update){
  switch(p.action){
- case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.";
+ case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.\n\n📝 Sinflar uchun testlar — 6 ta sinfga 10 tadan testni Telegram guruhlariga yuborish. /testlar";
  case "web":{
  const site=new URL(Deno.env.get("USTOZ_SITE_URL")||"");if(site.protocol!=="https:")return "Sayt manzili sozlanmagan.";
  const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -253,7 +253,9 @@ async function quizRoute(c,u){
   return true;
  }
  const m=u.message;if(!m||typeof m.text!=="string")return false;
- const t=m.text.trim(),owner=String(m.from?.id)===c.owner;
+ const owner=String(m.from?.id)===c.owner;
+ const entered=m.text.trim();
+ const t=owner&&m.chat.type==="private"&&entered===MENU[9]?"/testlar":entered;
  const cmd=t.match(/^\/(start|test|testlar|natija|davom|ulash)(?:@\w+)?(?:\s+([\w-]+))?$/i);if(!cmd)return false;
  const what=cmd[1].toLowerCase(),arg=(cmd[2]||"").toLowerCase();
  if(m.chat.type==="private"){
