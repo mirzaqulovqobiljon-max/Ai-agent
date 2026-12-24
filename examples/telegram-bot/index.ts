@@ -2,7 +2,7 @@
 function serverKey(){try{const k=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default;if(typeof k==="string"&&k.startsWith("sb_secret_"))return k;}catch{}return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
 // Personal Telegram bot demo, one authorized owner; no external dependencies.
 // Deploy with verify_jwt=false ONLY for this webhook; secret header is checked below.
-const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi","📝 Sinflar uchun testlar"];
+const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi","📝 Sinflar uchun testlar","👥 Sinf guruhlari nazorati"];
 function parse(text){
  const t=text.trim();
  const labels=MENU;
@@ -21,7 +21,7 @@ function parse(text){
  return {action:"help"};
 }
 const catalog = ["Kunlik ish rejasi", "Ertangi darslarni tayyorlash", "Test va taqdimot", "BSB/CHSB eslatmalari", "Haftalik hisobot", "Attestatsiya mashg‘ulotlari"];
-const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]],[MENU[9]]],resize_keyboard:true};
+const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]],[MENU[9]],[MENU[10]]],resize_keyboard:true};
 const instructions = "Vazifa yozing yoki /task matn yuboring. /plan matn — bugungi rejaga qo‘shish. /service matn — yangi xizmat taklifi. /rule matn — qo‘shimcha ko‘rsatma. /done ID — vazifa/reja bajarildi. /today /tasks /services /rules — ro‘yxatlar.";
 function day(){const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function tomorrow(){
@@ -87,7 +87,7 @@ async function list(c,kind,extra=""){
 }
 async function reply(c,p,update){
  switch(p.action){
- case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.\n\n📝 Sinflar uchun testlar — 6 ta sinfga 10 tadan testni Telegram guruhlariga yuborish. /testlar";
+ case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.\n\n📝 Sinflar uchun testlar — 6 ta sinfga 10 tadan testni Telegram guruhlariga yuborish. /testlar\n\n👥 Sinf guruhlari nazorati — bot qaysi sinflarga qo‘shilganini, adminligini va test holatini tekshirish. /guruhlar";
  case "web":{
  const site=new URL(Deno.env.get("USTOZ_SITE_URL")||"");if(site.protocol!=="https:")return "Sayt manzili sozlanmagan.";
  const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -348,6 +348,58 @@ async function enterQuiz(c,m,code){
  await nextQuestion(c,a,s);
  await updateGroup(c,a);
 }
+
+async function groupStatusReport(c){
+ const groups=await table(c,QG,"?select=chat_id,class_code,welcome_state,updated_at&order=updated_at.desc&limit=100");
+ const assignments=await table(c,QA,"?select=chat_id,class_code,message_id,expires_at&message_id=not.is.null&expires_at=gt."+encodeURIComponent(now())+"&limit=500");
+ const bot=await tg(c,"getMe");
+ const checked=[];
+ // Check known chats in small batches. An API failure must not be reported as removal.
+ for(let i=0;i<groups.length;i+=5){
+  const batch=await Promise.all(groups.slice(i,i+5).map(async g=>{
+   const [member,chat]=await Promise.all([
+    tg(c,"getChatMember",{chat_id:g.chat_id,user_id:bot.id}).catch(()=>null),
+    tg(c,"getChat",{chat_id:g.chat_id}).catch(()=>null)
+   ]);
+   const status=isAdminStatus(member)?"admin":botPresent(member)?"member":member&&["left","kicked"].includes(member.status)?"left":"unknown";
+   const classCode=g.class_code||classFromTitle(chat?.title);
+   const active=assignments.some(a=>String(a.chat_id)===String(g.chat_id)&&a.class_code===classCode);
+   const title=String(chat?.title||("Guruh "+g.chat_id)).replace(/[\r\n]/g," ").slice(0,75);
+   return {...g,classCode,status,title,active};
+  }));
+  checked.push(...batch);
+ }
+ const present=checked.filter(g=>g.status==="admin"||g.status==="member");
+ const confirmedClasses=new Set(present.map(g=>g.classCode).filter(Boolean));
+ const adminClasses=new Set(present.filter(g=>g.status==="admin").map(g=>g.classCode).filter(Boolean));
+ const publishedClasses=new Set(present.filter(g=>g.active).map(g=>g.classCode).filter(Boolean));
+ const statusLabel=g=>g.status==="admin"?"✅ Admin":g.status==="member"?"🟡 A’zo, admin emas":g.status==="left"?"🔴 Guruhdan chiqqan":"⚪ Tekshirilmadi";
+ let text="👥 SINF GURUHLARI NAZORATI\n\n"
+ +"🏫 Sinflar: 6 ta\n"
+ +"✅ Bot a’zo bo‘lgan sinflar: "+confirmedClasses.size+"/6\n"
+ +"👑 Admin qilingan sinflar: "+adminClasses.size+"/6\n"
+ +"📝 Faol testi e’lon qilingan sinflar: "+publishedClasses.size+"/6\n\n";
+ for(const [key,b] of Object.entries(quizBank)){
+  const found=checked.filter(g=>g.classCode===key);
+  if(!found.length){text+="❌ "+b.label+" — guruh qayd etilmagan\n\n";continue;}
+  const a=found.some(g=>g.status==="admin"),m=found.some(g=>g.status==="member"),u=found.some(g=>g.status==="unknown");
+  text+=(a?"✅":m?"🟡":u?"⚪":"🔴")+" "+b.label+" — "+(a?"admin":m?"a’zo":u?"holat aniqlanmadi":"guruhdan chiqqan")+(found.length>1?" ("+found.length+" guruh)":"")+"\n";
+  for(const g of found.slice(0,3))text+="  • "+g.title+" — "+statusLabel(g)+" | "+(g.active?"📝 Test e’lon qilingan":"Test e’lon qilinmagan")+"\n";
+  if(found.length>3)text+="  • Yana "+(found.length-3)+" ta guruh\n";
+  text+="\n";
+ }
+ const unknown=checked.filter(g=>!g.classCode);
+ if(unknown.length){
+  text+="⚠️ Sinfi aniqlanmagan guruhlar ("+unknown.length+"):\n";
+  for(const g of unknown.slice(0,5))text+="• "+g.title+" — "+statusLabel(g)+"\n";
+  if(unknown.length>5)text+="• Yana "+(unknown.length-5)+" ta guruh\n";
+  text+="\n";
+ }
+ if(groups.length===100)text+="⚠️ Hisobotda so‘nggi 100 ta qayd tekshirildi.\n";
+ text+="ℹ️ Qayd etilmagan sinfda bot oldindan qo‘shilgan bo‘lsa, guruh administratori /start yozsin. Tekshirilmadi degani bot albatta chiqarilgan degani emas.\n\n🔄 Yangilash: /guruhlar";
+ return text;
+}
+
 async function quizRoute(c,u){
  if(await quizGroupEvents(c,u))return true;
  const p=u.poll,answer=u.poll_answer;
@@ -367,13 +419,14 @@ async function quizRoute(c,u){
  const m=u.message;if(!m||typeof m.text!=="string")return false;
  const owner=String(m.from?.id)===c.owner;
  const entered=m.text.trim();
- const t=owner&&m.chat.type==="private"&&entered===MENU[9]?"/testlar":entered;
- const cmd=t.match(/^\/(start|test|testlar|natija|davom|ulash)(?:@\w+)?(?:\s+([\w-]+))?$/i);if(!cmd)return false;
+ const t=owner&&m.chat.type==="private"?(entered===MENU[9]?"/testlar":entered===MENU[10]?"/guruhlar":entered):entered;
+ const cmd=t.match(/^\/(start|test|testlar|natija|davom|ulash|guruhlar)(?:@\w+)?(?:\s+([\w-]+))?$/i);if(!cmd)return false;
  const what=cmd[1].toLowerCase(),arg=(cmd[2]||"").toLowerCase();
  if(m.chat.type==="private"){
   const user=m.from.id;if(String(m.chat.id)!==String(user))return true;
   if(what==="start"&&/^q[a-f0-9]{32}$/.test(arg)){await enterQuiz(c,m,arg.slice(1));return true;}
   if(what==="start"&&owner&&!arg){await quizUpdates(c).catch(()=>{});return false;}
+  if(what==="guruhlar"&&owner){await send(c,user,await groupStatusReport(c));return true;}
   if(what==="testlar"&&owner){
    await quizUpdates(c);const bot=await tg(c,"getMe");
    const rows=Object.entries(quizBank).map(([key,b])=>[{text:b.label+" • Testni guruhga yuborish",url:"https://t.me/"+bot.username+"?startgroup=quiz"+key}]);
