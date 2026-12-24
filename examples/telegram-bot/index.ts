@@ -133,13 +133,170 @@ async function reply(c,p,update){
  default:return instructions;
  }
 }
+// Class quizzes. All requests enter through the existing Telegram-secret-verified webhook.
+const quizBank = {"6a":{"label":"6-A","topics":["Hujjatlarni auditoriya uchun moslash","Loyiha ishi. Amaliy mashg‘ulot","Tasvirni import qilish"],"q":[["Hujjat kim uchun tayyorlanayotganini bilish nima uchun kerak?",["Kompyuterni o‘chirish uchun","Hujjatni o‘quvchiga moslash uchun","Sichqonchani tozalash uchun","Fayl nomini o‘chirish uchun"],1],["Kichik yoshdagi bolalar uchun matn qanday bo‘lsa yaxshi?",["Faqat murakkab so‘zlardan iborat","Juda mayda","Oddiy va tushunarli","Tartibsiz"],2],["Hujjat sarlavhasi qanday ko‘rinishi ma’qul?",["Matndan yirikroq va aniq","Teskari yozilgan","Har doim juda uzun","Ko‘rinmaydigan"],0],["Loyiha ishini boshlashda avval nima qilinadi?",["Rasmni aylantirish","Faylni yopish","Natijani o‘chirish","Maqsadni aniqlash"],3],["Tayyor loyihani yo‘qotmaslik uchun nima qilamiz?",["Yopib tashlaymiz","O‘chiramiz","Saqlaymiz","Nomini unutamiz"],2],["Tasvirni import qilish nima?",["Hujjatni bosib chiqarish","Internetni o‘chirish","Matnni ovoz chiqarib o‘qish","Rasmni boshqa fayldan hujjatga olib kirish"],3],["Word dasturida rasm qo‘shish uchun qaysi bo‘limdan foydalaniladi?",["Insert (Qo‘shish)","View","File Close","Review"],0],["Hujjatga qo‘shiladigan tasvir qaysi fayl bo‘lishi mumkin?",["MP3","JPG","EXE","MP4"],1],["Loyihada rasm mavzuga qanday mos bo‘lishi kerak?",["Tasodifiy","Faqat katta","Majburiy qora rangda","Mazmuniga mos"],3],["Rasmning hajmini o‘zgartirish uchun ko‘pincha nimadan foydalanamiz?",["Rasm burchaklaridagi tutqichlardan","Printer kabelidan","Internet parolidan","Klaviaturani o‘chirishdan"],0]]},"7a":{"label":"7-A","topics":["Belgili ro‘yxat yaratish","Header va Footer","Matnni ustunlarga bo‘lish"],"q":[["Belgili ro‘yxat yaratish uchun qaysi buyruq ishlatiladi?",["Print","Zoom","Bullets","Save"],2],["Belgili ro‘yxat nimaga yordam beradi?",["Faylni yashirishga","Rasmni o‘chirishga","Bandlarni tartibli ko‘rsatishga","Kompyuterni yoqishga"],2],["Ro‘yxatda yangi band yaratish uchun qaysi tugma bosiladi?",["Esc","Ctrl","Shift","Enter"],3],["Header sahifaning qaysi qismida joylashgan?",["Chap chetida","Pastida","Markazida","Yuqorisida"],3],["Footer sahifaning qaysi qismida joylashgan?",["Yuqorisida","Faqat chapda","O‘rtasida","Pastida"],3],["Sahifa raqamini qayerga joylashtirish mumkin?",["Footer maydoniga","Faqat rasmdagi rangga","Sichqonchaga","Klaviaturaga"],0],["Matnni ustunlarga bo‘lish uchun qaysi buyruq kerak?",["Columns","Copy","Undo","Delete"],0],["Gazetaga o‘xshab matnni joylashtirishda nima ishlatiladi?",["Video","Ovoz","Parol","Ustunlar"],3],["Ikki ustun tanlansa, matn qanday joylashadi?",["Ikki ustunda","Faqat bitta harfda","Hujjatdan tashqarida","Faqat pastda"],0],["Header maydoniga odatda nima yozish mumkin?",["Internet paroli","Hujjat yoki tashkilot nomi","Kompyuterning vazni","Monitor narxi"],1]]},"7b":{"label":"7-B","topics":["Header va Footer","Matnni ustunlarga bo‘lish","Sahifani formatlash va Print Preview"],"q":[["Header sahifaning qaysi qismida?",["Yuqorisida","Pastida","O‘rtasida","Tashqarisida"],0],["Footer nima uchun ishlatilishi mumkin?",["Faylni siqish uchun","Sahifa raqamini joylash uchun","Internetga ulanish uchun","Ovoz yozish uchun"],1],["Word dasturida Header qo‘shish uchun qaysi bo‘lim kerak?",["Review","Insert","Home","View"],1],["Matnni ustunlarga bo‘lish buyrug‘i nima?",["Find","Columns","Save","Paste"],1],["Matnni uchta ustunga bo‘lishda qaysi son tanlanadi?",["5","3","0","1"],1],["Gazetalar matni ko‘pincha qanday joylashtiriladi?",["Ustunlarga bo‘lib","Bitta harfda","Faylsiz","Faqat rasmda"],0],["Print Preview qanday vazifani bajaradi?",["Matnni tarjima qiladi","Chop etishdan oldin ko‘rinishni ko‘rsatadi","Rasm chizadi","Kompyuterni o‘chiradi"],1],["Sahifa chetidagi bo‘sh joylar nima deb ataladi?",["Bullets","Header","Font","Margins (hoshiyalar)"],3],["Portrait sahifa yo‘nalishi qanday?",["Teskari","Yotiq","Doira","Tik"],3],["Landscape sahifa yo‘nalishi qanday?",["Tik","Kvadrat","Yotiq","Uchburchak"],2]]},"8a":{"label":"8-A","topics":["Sprayt bosilganda ochkoni oshirish","Shartli dasturlash va to‘qnashuvlar","Ma’lumotlar validatsiyasi"],"q":[["Scratch dasturida sprayt nima?",["Klaviatura","Internet manzili","Dasturdagi obyekt yoki qahramon","Printer"],2],["Sprayt bosilganda ochko oshishini boshlovchi hodisa qaysi?",["Sprayt bosilganda","Ovozni to‘xtatish","Kutish","Fon almashtirish"],0],["Ochko sonini saqlash uchun nima kerak?",["O‘zgaruvchi","Rasm","Kabel","Ovoz"],0],["Ochko 1 ga oshsa, 5 ochko nechaga aylanadi?",["6","5","10","4"],0],["Agar shart bajarilsa buyruq bajariladigan blok qaysi?",["move","if (agar)","wait","say"],1],["Scratchda spraytlar bir-biriga tegishini qaysi blok tekshiradi?",["touching? (tegib turibdimi?)","Rangni o‘zgartirish","Ovoz balandligi","Kutish"],0],["Ma’lumotlar validatsiyasi nima?",["Rasm chizish","Matnni o‘chirish","Kompyuterni o‘chirish","Kiritilgan ma’lumotning talabga mosligini tekshirish"],3],["Yosh so‘ralganda qaysi qiymat mantiqan to‘g‘ri?",["14","-1","-10","Olma"],0],["Scratchda foydalanuvchidan yoshini so‘rash uchun qaysi blok mos?",["hide","move 10","turn 15","ask ... and wait"],3],["Kiritilgan yosh noto‘g‘ri bo‘lsa dastur nima qilishi kerak?",["Barcha fayllarni o‘chirish","Qayta to‘g‘ri ma’lumot kiritishni so‘rash","Hech narsa tekshirmaslik","Kompyuterni o‘chirish"],1]]},"9a":{"label":"9-A","topics":["Mualliflik huquqi","Elektron xat va spam","Internet axborotining ishonchliligini baholash"],"q":[["Mualliflik huquqi nimani himoya qiladi?",["Kompyuter simini","Monitor rangini","Muallif yaratgan asarni","Internet tezligini"],2],["Boshqa muallifning matnidan foydalanganda nima qilish kerak?",["O‘ziniki deb ko‘rsatish","Matnni o‘chirish","Manbani ko‘rsatish va foydalanish qoidalariga amal qilish","Nomini yashirish"],2],["Elektron xat yuborish uchun nima kerak?",["Printer","Elektron pochta manzili","Televizor","Rasm albomi"],1],["Elektron xatning Subject qatori nimani bildiradi?",["Xat mavzusini","Xat rangini","Internet narxini","Monitor o‘lchamini"],0],["Spam nima?",["Word hujjati","Kerakli darslik","So‘ralmagan, keraksiz xabar","Oddiy parol"],2],["Noma’lum xatdagi shubhali havolaga nima qilish kerak?",["Parol yuborish","Bosmaslik va tekshirish","Hammani taklif qilish","Darhol bosish"],1],["Internetdan ma’lumot qidirishda qaysi vosita qulay?",["Qidiruv tizimi","Kalkulyator","Sichqonchani tozalash","Printer"],0],["Ishonchli axborotni aniqlashda nimani tekshirish kerak?",["Internet tezligini","Manba va muallifni","Faqat rasmlar sonini","Faqat rangini"],1],["Xabarning rostligini tekshirishning yaxshi usuli?",["Bir necha ishonchli manba bilan solishtirish","Darrov tarqatish","Havolani o‘chirish","Faqat izohlarini o‘qish"],0],["Eski yangilikni baholashda nimaga e’tibor beriladi?",["E’lon qilingan sanaga","Shrift rangiga","Kompyuter markasiga","Sichqoncha turiga"],0]]},"9b":{"label":"9-B","topics":["Auditoriyani huquqiy, ma’naviy, axloqiy va madaniy jihatdan baholash","Mualliflik huquqi","Elektron xat va spam"],"q":[["Internetda boshqa insonlarga qanday munosabatda bo‘lish kerak?",["Hurmat bilan","Tahdid bilan","Masxara bilan","Haqorat bilan"],0],["Axborotni auditoriyaga moslashda nima hisobga olinadi?",["Printer rangi","Auditoriyaning yoshi va ehtiyoji","Monitor narxi","Fayl hajmi xolos"],1],["Birovning shaxsiy suratini tarqatishdan oldin nima qilish kerak?",["Roziligini olish","O‘ziniki deb ko‘rsatish","Darhol joylash","Parolini so‘rash"],0],["Muallif kim?",["Internet foydalanuvchisi xolos","Printer ishlab chiqaruvchi","Sichqoncha egasi","Asarni yaratgan inson"],3],["Boshqa insonning asarini o‘ziniki deb ko‘rsatish to‘g‘rimi?",["Yo‘q","Faqat internetda mumkin","Ha","Doim mumkin"],0],["Boshqa manbadan rasm olishda nimaga e’tibor beriladi?",["Foydalanish litsenziyasi va muallifiga","Faqat rangiga","Faqat nomiga","Faqat hajmiga"],0],["Elektron pochta nimaga xizmat qiladi?",["Faqat o‘yin o‘ynashga","Rasmni devorga osishga","Elektron xat yuborish va olishga","Kompyuterni o‘chirishga"],2],["Xatga fayl qo‘shish nima deyiladi?",["Spam","Chop etish","Attachment (biriktirma)","Qidiruv"],2],["Keraksiz yoki so‘ralmagan elektron xabar nima?",["Columns","Header","Spam","Footer"],2],["Shubhali elektron xat kelganda nima qilish ma’qul?",["Parolni yozib yuborish","Hammaga jo‘natish","Havolani darhol bosish","Xatni ochishda ehtiyot bo‘lish va spam sifatida belgilash"],3]]}};
+const QA="ustoz_quiz_assignments", QT="ustoz_quiz_attempts";
+const qsel=(code,user)=>"?code=eq."+code+"&user_id=eq."+user;
+const now=()=>new Date().toISOString();
+async function tg(c,method,data={}){
+ const r=await fetch("https://api.telegram.org/bot"+c.token+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+ const j=await r.json();if(!r.ok||!j.ok)throw Error("quiz telegram "+method+" "+r.status);return j.result;
+}
+function qmsg(c,chat_id,text,extra={}){return tg(c,"sendMessage",{chat_id,text,...extra});}
+function groupExtra(a){return a.thread_id?{message_thread_id:a.thread_id}:{};}
+async function quizUpdates(c){
+ const info=await tg(c,"getWebhookInfo");
+ if(info.allowed_updates?.length && ["message","poll","poll_answer"].some(x=>!info.allowed_updates.includes(x))){
+  if(!info.url||!info.url.startsWith("https://"))throw Error("quiz webhook unavailable");
+  await tg(c,"setWebhook",{url:info.url,secret_token:c.secret,allowed_updates:[...new Set([...info.allowed_updates,"message","poll","poll_answer"])],max_connections:info.max_connections||40,drop_pending_updates:false});
+ }
+}
+async function assignment(c,code){return (await table(c,QA,"?code=eq."+code+"&limit=1"))[0];}
+async function summary(c,a){
+ const rows=await table(c,QT,"?code=eq."+a.code+"&select=state,score");
+ const done=rows.filter(x=>x.state==="done"), avg=done.length?(done.reduce((s,x)=>s+x.score,0)/done.length).toFixed(1):"—";
+ return "📊 Natijalar\nBoshlagan: "+rows.length+" | Yakunlagan: "+done.length+"\nO‘rtacha: "+avg+"/10"+(done.length?"\n10/10: "+done.filter(x=>x.score===10).length+" nafar":"");
+}
+function groupText(a,stats){
+ const b=quizBank[a.class_code];
+ return "📝 "+b.label+" • Informatika testi\n\nMavzular:\n"+b.topics.map(x=>"• "+x).join("\n")+"\n\n10 ta oson savol · Har biriga 60 soniya\nTestni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+"\n\nHavola 7 kun amal qiladi.";
+}
+function mark(a,username){return {inline_keyboard:[[{text:"▶️ Testni boshlash",url:"https://t.me/"+username+"?start=q"+a.code}]]};}
+async function updateGroup(c,a){
+ if(!a.message_id)return;
+ try{const bot=await tg(c,"getMe");await tg(c,"editMessageText",{chat_id:a.chat_id,message_id:a.message_id,text:groupText(a,await summary(c,a)),reply_markup:mark(a,bot.username)});}catch{/* group message may have been deleted; /natija can still report */}
+}
+async function createAssignment(c,m,code,updateId){
+ const b=quizBank[code];if(!b){await qmsg(c,m.chat.id,"Sinfni tanlang: /test 6a, /test 7a, /test 7b, /test 8a, /test 9a yoki /test 9b.");return;}
+ await quizUpdates(c);
+ const bot=await tg(c,"getMe");
+ const member=await tg(c,"getChatMember",{chat_id:m.chat.id,user_id:bot.id}).catch(()=>null);
+ if(!["administrator","creator"].includes(member?.status)){await qmsg(c,m.chat.id,"Testga faqat shu guruh a’zolari kirishini tekshirish uchun botni guruh administratori qiling (ortiqcha huquqlar shart emas), keyin /test "+code+" yuboring.");return;}
+ let a=(await table(c,QA,"?source_update_id=eq."+updateId+"&limit=1"))[0];
+ if(!a){
+  const row={code:crypto.randomUUID().replace(/-/g,""),class_code:code,chat_id:m.chat.id,thread_id:m.is_topic_message?m.message_thread_id:null,source_update_id:updateId};
+  a=(await table(c,QA,"?on_conflict=source_update_id","POST",row,"resolution=ignore-duplicates,return=representation"))[0]||(await table(c,QA,"?source_update_id=eq."+updateId+"&limit=1"))[0];
+ }
+ if(a.message_id)return;
+ const post=await qmsg(c,a.chat_id,groupText(a,await summary(c,a)),{...groupExtra(a),reply_markup:mark(a,bot.username)});
+ await table(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id});
+}
+async function isMember(c,a,user){
+ const member=await tg(c,"getChatMember",{chat_id:a.chat_id,user_id:user}).catch(()=>null);
+ return ["creator","administrator","member"].includes(member?.status)||(member?.status==="restricted"&&member.is_member);
+}
+async function nextQuestion(c,a,s){
+ if(s.idx>=10||s.state==="done")return;
+ const filter=qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.new";
+ const claim=(await table(c,QT,filter,"PATCH",{state:"sending",updated_at:now()}))[0];
+ if(!claim)return;
+ const [question,options,correct]=quizBank[a.class_code].q[s.idx];
+ try{
+  const p=await tg(c,"sendPoll",{chat_id:s.user_id,question:(s.idx+1)+"/10. "+question,options:options.map(text=>({text})),type:"quiz",is_anonymous:false,correct_option_ids:[correct],correct_option_id:correct,open_period:60,allows_multiple_answers:false});
+  await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.sending","PATCH",{state:"waiting",poll_id:p.poll.id,poll_message_id:p.message_id,deadline:new Date((Number(p.date)||Math.floor(Date.now()/1000)+1)*1000+60000).toISOString(),updated_at:now()});
+ }catch(e){
+  await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.sending","PATCH",{state:"new",updated_at:now()});
+  await qmsg(c,s.user_id,"Savol yuborilmadi. /davom orqali qayta urinib ko‘ring.").catch(()=>{});
+ }
+}
+async function advance(c,a,s,correct){
+ if(s.state!=="waiting")return;
+ const idx=s.idx+1,score=s.score+(correct?1:0);
+ const changed=(await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.waiting","PATCH",{idx,score,state:idx===10?"done":"new",poll_id:null,poll_message_id:null,deadline:null,updated_at:now()}))[0];
+ if(!changed)return;
+ if(idx===10){
+  await qmsg(c,s.user_id,"✅ Test yakunlandi!\n"+quizBank[a.class_code].label+" informatika\nNatija: "+score+"/10 ("+(score*10)+"%)\nGuruhda umumiy natija yangilanadi. Ismingiz bilan ballingizni guruhga chiqarishni istasangiz /ulash yuboring.").catch(()=>{});
+  await updateGroup(c,a);
+ }else await nextQuestion(c,a,changed);
+}
+async function resumeQuiz(c,a,s){
+ if(s.state==="done"){await qmsg(c,s.user_id,"Bu testni ishlagansiz: "+s.score+"/10. /ulash — ixtiyoriy natijani guruhga chiqarish.");return;}
+ if(s.state==="sending"&&Date.now()-Date.parse(s.updated_at)>90000){
+  const fresh=(await table(c,QT,qsel(s.code,s.user_id)+"&state=eq.sending&idx=eq."+s.idx,"PATCH",{state:"new",updated_at:now()}))[0];if(fresh)await nextQuestion(c,a,fresh);return;
+ }
+ if(s.state==="new"){await nextQuestion(c,a,s);return;}
+ if(s.state==="waiting"&&Date.now()>Date.parse(s.deadline)+5000){
+  // If a Telegram close update was missed, recover a still-open poll if possible,
+  // otherwise score the expired question as unanswered and continue.
+  const p=await tg(c,"stopPoll",{chat_id:s.user_id,message_id:s.poll_message_id}).catch(()=>null);
+  const correct=quizBank[a.class_code].q[s.idx][2];
+  if(!p)await qmsg(c,s.user_id,"Oldingi savol vaqti tugagan; natijasi olinmagan bo‘lsa, javobsiz hisoblanadi.").catch(()=>{});
+  await advance(c,a,s,!!p?.options?.[correct]?.voter_count);return;
+ }
+ await qmsg(c,s.user_id,"Test davom etmoqda. Oxirgi savolga javob bering yoki vaqt tugashini kuting.");
+}
+async function enterQuiz(c,m,code){
+ const a=await assignment(c,code),user=m.from.id;
+ if(!a||Date.parse(a.expires_at)<Date.now()){await qmsg(c,user,"Test havolasi eskirgan. Ustozdan yangi test so‘rang.");return;}
+ if(!await isMember(c,a,user)){await qmsg(c,user,"Test faqat u berilgan sinf guruhi a’zolari uchun. Avval o‘sha guruhga kiring.");return;}
+ let s=(await table(c,QT,qsel(code,user)))[0];
+ if(s){await resumeQuiz(c,a,s);return;}
+ s=(await table(c,QT,"?on_conflict=code,user_id","POST",{code,user_id:user},"resolution=ignore-duplicates,return=representation"))[0];
+ if(!s)return;
+ await qmsg(c,user,"📚 "+quizBank[a.class_code].label+" informatika testi\n10 savol, har biriga 60 soniya. Javobdan keyin yoki vaqt tugagach keyingi savol chiqadi. Guruhga umumiy natija yuboriladi.");
+ await nextQuestion(c,a,s);
+ await updateGroup(c,a);
+}
+async function quizRoute(c,u){
+ const p=u.poll,answer=u.poll_answer;
+ if(p||answer){
+  const pollId=String(p?.id||answer?.poll_id||"");if(!/^[A-Za-z0-9_-]{1,128}$/.test(pollId))return true;
+  if(p&&!p.is_closed&&!(p.total_voter_count>0))return true;
+  const s=(await table(c,QT,"?poll_id=eq."+pollId+"&state=eq.waiting&limit=1"))[0];
+  if(!s)return true;
+  const a=await assignment(c,s.code);if(!a)return true;
+  const correct=quizBank[a.class_code].q[s.idx][2];
+  if(answer){
+   if(String(answer.user?.id)!==String(s.user_id)||!answer.option_ids?.length)return true;
+   await advance(c,a,s,answer.option_ids.includes(correct));
+  }else await advance(c,a,s,!!p.options?.[correct]?.voter_count);
+  return true;
+ }
+ const m=u.message;if(!m||typeof m.text!=="string")return false;
+ const t=m.text.trim(),owner=String(m.from?.id)===c.owner;
+ const cmd=t.match(/^\/(start|test|testlar|natija|davom|ulash)(?:@\w+)?(?:\s+([\w-]+))?$/i);if(!cmd)return false;
+ const what=cmd[1].toLowerCase(),arg=(cmd[2]||"").toLowerCase();
+ if(m.chat.type==="private"){
+  const user=m.from.id;if(String(m.chat.id)!==String(user))return true;
+  if(what==="start"&&/^q[a-f0-9]{32}$/.test(arg)){await enterQuiz(c,m,arg.slice(1));return true;}
+  if(what==="testlar"&&owner){
+   await quizUpdates(c);const bot=await tg(c,"getMe");
+   const rows=Object.entries(quizBank).map(([key,b])=>[{text:b.label+" • Testni guruhga yuborish",url:"https://t.me/"+bot.username+"?startgroup=quiz"+key}]);
+   await qmsg(c,user,"📚 6 ta sinf uchun 10 tadan test tayyor.\nSinfni tanlang, tegishli guruhni oching. Bot guruhda administrator bo‘lishi kerak. Agar test avtomatik chiqmasa, guruhga /test 6a (tegishli sinf kodi bilan) yozing."+(!bot.can_join_groups?"\n⚠️ BotFather orqali /setjoingroups ni yoqing.":""),{reply_markup:{inline_keyboard:rows}});return true;
+  }
+  if(what==="davom"||what==="ulash"){
+   const s=(await table(c,QT,"?user_id=eq."+user+"&state="+(what==="ulash"?"eq.done":"neq.done")+"&order=updated_at.desc&limit=1"))[0];
+   if(!s){await qmsg(c,user,"Mos test topilmadi. Sinf guruhidagi test havolasini oching.");return true;}
+   const a=await assignment(c,s.code);if(!a)return true;
+   if(what==="davom"){await resumeQuiz(c,a,s);return true;}
+   if(!await isMember(c,a,user)){await qmsg(c,user,"Natijani yuborish uchun sinf guruhiga a’zo bo‘ling.");return true;}
+   if(s.shared){await qmsg(c,user,"Natijangiz avval guruhga yuborilgan.");return true;}
+   const claim=(await table(c,QT,qsel(s.code,user)+"&shared=eq.false","PATCH",{shared:true}))[0];if(!claim)return true;
+   const name=[m.from.first_name,m.from.last_name].filter(Boolean).join(" ").slice(0,100);
+   try{await qmsg(c,a.chat_id,"🎓 "+name+" — "+quizBank[a.class_code].label+" testi: "+s.score+"/10 ("+(s.score*10)+"%).",{...groupExtra(a)});await qmsg(c,user,"Natijangiz guruhga yuborildi.");}
+   catch{await table(c,QT,qsel(s.code,user),"PATCH",{shared:false});await qmsg(c,user,"Guruhga yuborilmadi. Keyinroq /ulash ni qayta yuboring.").catch(()=>{});}
+   return true;
+  }
+  return false;
+ }
+ if(!["group","supergroup"].includes(m.chat.type)||!owner)return false;
+ if(what==="test"||(what==="start"&&/^quiz[6789][ab]$/.test(arg))){
+  await createAssignment(c,m,what==="test"?arg.replace("-",""):arg.slice(4),u.update_id);return true;
+ }
+ if(what==="natija"){
+  const a=(await table(c,QA,"?chat_id=eq."+m.chat.id+"&order=created_at.desc&limit=1"))[0];
+  await qmsg(c,m.chat.id,a?quizBank[a.class_code].label+" • "+await summary(c,a):"Bu guruhda hali test yo‘q.",m.is_topic_message?{message_thread_id:m.message_thread_id}:{});return true;
+ }
+ return false;
+}
+
 Deno.serve(async req=>{
  if(req.method!=="POST")return new Response("Method not allowed",{status:405});
  const c=config();
  if(!c)return new Response("Configuration missing",{status:503});
  if(req.headers.get("X-Telegram-Bot-Api-Secret-Token")!==c.secret)return new Response("Forbidden",{status:403});
  try{
- const u=await req.json();const m=u.message;
+ const u=await req.json();if(!Number.isSafeInteger(u.update_id))return new Response("Bad update",{status:400});if(await quizRoute(c,u))return new Response("OK");const m=u.message;
  if(!m||m.chat?.type!=="private"||String(m.from?.id)!==c.owner||String(m.chat?.id)!==c.owner)return new Response("OK");
  if(!Number.isSafeInteger(u.update_id))return new Response("Bad update",{status:400});
  const text=typeof m.text==="string"?m.text:"";
