@@ -2,7 +2,7 @@
 function serverKey(){try{const k=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default;if(typeof k==="string"&&k.startsWith("sb_secret_"))return k;}catch{}return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
 // Personal Telegram bot demo, one authorized owner; no external dependencies.
 // Deploy with verify_jwt=false ONLY for this webhook; secret header is checked below.
-const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi","📝 Sinflar uchun testlar","👥 Sinf guruhlari nazorati","📊 Test natijalari"];
+const MENU = ["📅 Bugungi ish rejam","⚙️ Avtomatik xizmatlar","📝 Menga vazifa bering","➕ Yangi xizmat qo‘shish","💡 Qo‘shimcha ko‘rsatmalar","📋 Vazifalar tarixi","📚 Ertangi darslarga tayyorgarlik","📂 Dars jadvali va kitoblar","✅ Darslar tayyorligi","📝 Sinflar uchun testlar","👥 Sinf guruhlari nazorati","📊 Test natijalari","🧩 Test yaratish","📚 Testlarim"];
 function parse(text){
  const t=text.trim();
  const labels=MENU;
@@ -21,7 +21,7 @@ function parse(text){
  return {action:"help"};
 }
 const catalog = ["Kunlik ish rejasi", "Ertangi darslarni tayyorlash", "Test va taqdimot", "BSB/CHSB eslatmalari", "Haftalik hisobot", "Attestatsiya mashg‘ulotlari"];
-const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]],[MENU[9]],[MENU[10]],[MENU[11]]],resize_keyboard:true};
+const keyboard = {keyboard:[[MENU[0],MENU[1]],[MENU[2],MENU[3]],[MENU[4],MENU[5]],[MENU[6]],[MENU[8]],[MENU[7]],[MENU[9]],[MENU[10]],[MENU[11]],[MENU[12],MENU[13]]],resize_keyboard:true};
 const instructions = "Vazifa yozing yoki /task matn yuboring. /plan matn — bugungi rejaga qo‘shish. /service matn — yangi xizmat taklifi. /rule matn — qo‘shimcha ko‘rsatma. /done ID — vazifa/reja bajarildi. /today /tasks /services /rules — ro‘yxatlar.";
 function day(){const p=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function tomorrow(){
@@ -87,7 +87,7 @@ async function list(c,kind,extra=""){
 }
 async function reply(c,p,update){
  switch(p.action){
- case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.\n\n📝 Sinflar uchun testlar — 6 ta sinfga 10 tadan testni Telegram guruhlariga yuborish. /testlar\n\n👥 Sinf guruhlari nazorati — bot qaysi sinflarga qo‘shilganini, adminligini va test holatini tekshirish. /guruhlar\n\n📊 Test natijalari — barcha sinflarning boshlagan va yakunlagan ishtirokchilari. /testnatija";
+ case "start":return "Assalomu alaykum, hurmatli ustoz! Men USTOZ AI yordamchi botining sinov namunasiman.\n\nSizga taqdim etiladigan avtomatik xizmatlar takliflarini menyudan ko‘ring. Agar boshqa xizmat kerak bo‘lsa, qo‘shing.\n\nMenga vazifa bering! Sizdan boshqa ko‘rsatma bo‘lsa, yana qo‘shing!\n\n"+instructions+"\n\nSaytni bir marta bog‘lash: /web. Barcha qurilmalarni uzish: /revokeweb.\n\nDars jadvali va kitoblaringizni taqdim etish uchun 📂 Dars jadvali va kitoblar tugmasini bosing. Tayyor slaydlar, testlar va dars holati: ✅ Darslar tayyorligi yoki /readiness.\n\n📝 Sinflar uchun testlar — 6 ta sinfga 10 tadan testni Telegram guruhlariga yuborish. /testlar\n\n👥 Sinf guruhlari nazorati — bot qaysi sinflarga qo‘shilganini, adminligini va test holatini tekshirish. /guruhlar\n\n📊 Test natijalari — barcha sinflarning boshlagan va yakunlagan ishtirokchilari. /testnatija\n\n🧩 Test yaratish — Word/PDF fayldan yoki matndan yangi test tuzish. /yangitest";
  case "web":{
  const site=new URL(Deno.env.get("USTOZ_SITE_URL")||"");if(site.protocol!=="https:")return "Sayt manzili sozlanmagan.";
  const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -154,12 +154,12 @@ async function quizUpdates(c){
 async function assignment(c,code){return (await table(c,QA,"?code=eq."+code+"&limit=1"))[0];}
 async function summary(c,a){
  const rows=await table(c,QT,"?code=eq."+a.code+"&select=state,score");
- const done=rows.filter(x=>x.state==="done"), avg=done.length?(done.reduce((s,x)=>s+x.score,0)/done.length).toFixed(1):"—";
- return "📊 Natijalar\nBoshlagan: "+rows.length+" | Yakunlagan: "+done.length+"\nO‘rtacha: "+avg+"/10"+(done.length?"\n10/10: "+done.filter(x=>x.score===10).length+" nafar":"");
+ const n=quizTotal(a),done=rows.filter(x=>x.state==="done"),avg=done.length?(done.reduce((s,x)=>s+x.score,0)/done.length).toFixed(1):"—";
+ return "📊 Natijalar\nBoshlagan: "+rows.length+" | Yakunlagan: "+done.length+"\nO‘rtacha: "+avg+"/"+n+(done.length?"\n"+n+"/"+n+": "+done.filter(x=>x.score===n).length+" nafar":"");
 }
 function groupText(a,stats){
- const b=quizBank[a.class_code];
- return "📣 DIQQAT, AZIZ O‘QUVCHILAR!\n\n🎓 21-maktab informatika fani o‘qituvchisi Mirzaqulov Qobiljon ustozning "+b.label+" sinfi uchun testi tayyor!\n\n📚 Takrorlash uchun oxirgi 3 mavzu:\n"+b.topics.map(x=>"• "+x).join("\n")+"\n\n📝 10 ta oson savol, 4 ta javob varianti.\n⏱ Har biriga 60 soniya · Maksimal 10 ball.\n💪 Savollarni diqqat bilan o‘qing va mustaqil ishlang.\n\n▶️ Pastdagi tugmani bosing. Testni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+"\n\nHavola 7 kun amal qiladi.";
+ const b=quizFor(a),n=b.q.length;
+ return "📣 DIQQAT, AZIZ O‘QUVCHILAR!\n\n🎓 21-maktab informatika fani o‘qituvchisi Mirzaqulov Qobiljon ustozning "+b.label+" sinfi uchun testi tayyor!\n\n📚 "+(a.quiz_draft_id?"Mavzu: "+b.title:"Takrorlash uchun oxirgi 3 mavzu:\n"+b.topics.map(x=>"• "+x).join("\n"))+"\n\n📝 "+n+" ta savol.\n⏱ Har biriga 60 soniya · Maksimal "+n+" ball.\n💪 Savollarni diqqat bilan o‘qing va mustaqil ishlang.\n\n▶️ Pastdagi tugmani bosing. Testni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+"\n\nHavola 7 kun amal qiladi.";
 }
 function mark(a,username){return {inline_keyboard:[[{text:"▶️ Testni boshlash",url:"https://t.me/"+username+"?start=q"+a.code}]]};}
 async function updateGroup(c,a){
@@ -276,7 +276,7 @@ async function createAssignment(c,m,code,updateId,automatic=false){
  const lock=(await table(c,QG,gfilter(m.chat.id)+"&publishing=eq.false","PATCH",{publishing:true,updated_at:now()}))[0];
  if(!lock)return;
  try{
-  const activeQuery="?chat_id=eq."+m.chat.id+"&class_code=eq."+code+"&expires_at=gt."+encodeURIComponent(now())+"&order=created_at.desc&limit=1";
+  const activeQuery="?chat_id=eq."+m.chat.id+"&class_code=eq."+code+"&quiz_draft_id=is.null&expires_at=gt."+encodeURIComponent(now())+"&order=created_at.desc&limit=1";
   let a=(await table(c,QA,activeQuery))[0];
   if(a?.message_id){
    if(!automatic)await qmsg(c,m.chat.id,"📚 "+b.label+" sinfi testi allaqachon faol. Aziz o‘quvchilar, Mirzaqulov Qobiljon ustozning testini ishlashni unutmang!",{...groupExtra(a),reply_markup:mark(a,bot.username)});
@@ -297,13 +297,13 @@ async function isMember(c,a,user){
  return ["creator","administrator","member"].includes(member?.status)||(member?.status==="restricted"&&member.is_member);
 }
 async function nextQuestion(c,a,s){
- if(s.idx>=10||s.state==="done")return;
+ const n=quizTotal(a);if(s.idx>=n||s.state==="done")return;
  const filter=qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.new";
  const claim=(await table(c,QT,filter,"PATCH",{state:"sending",updated_at:now()}))[0];
  if(!claim)return;
- const [question,options,correct]=quizBank[a.class_code].q[s.idx];
+ const [question,options,correct]=quizFor(a).q[s.idx];
  try{
-  const p=await tg(c,"sendPoll",{chat_id:s.user_id,question:(s.idx+1)+"/10. "+question,options:options.map(text=>({text})),type:"quiz",is_anonymous:false,correct_option_ids:[correct],correct_option_id:correct,open_period:60,allows_multiple_answers:false});
+  const p=await tg(c,"sendPoll",{chat_id:s.user_id,question:(s.idx+1)+"/"+n+". "+question,options:options.map(text=>({text})),type:"quiz",is_anonymous:false,correct_option_ids:[correct],correct_option_id:correct,open_period:60,allows_multiple_answers:false});
   await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.sending","PATCH",{state:"waiting",poll_id:p.poll.id,poll_message_id:p.message_id,deadline:new Date((Number(p.date)||Math.floor(Date.now()/1000)+1)*1000+60000).toISOString(),updated_at:now()});
  }catch(e){
   await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.sending","PATCH",{state:"new",updated_at:now()});
@@ -312,16 +312,16 @@ async function nextQuestion(c,a,s){
 }
 async function advance(c,a,s,correct){
  if(s.state!=="waiting")return;
- const idx=s.idx+1,score=s.score+(correct?1:0);
- const changed=(await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.waiting","PATCH",{idx,score,state:idx===10?"done":"new",poll_id:null,poll_message_id:null,deadline:null,updated_at:now()}))[0];
+ const n=quizTotal(a),idx=s.idx+1,score=s.score+(correct?1:0);
+ const changed=(await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.waiting","PATCH",{idx,score,state:idx===n?"done":"new",poll_id:null,poll_message_id:null,deadline:null,updated_at:now()}))[0];
  if(!changed)return;
- if(idx===10){
-  await qmsg(c,s.user_id,"✅ Test yakunlandi!\n"+quizBank[a.class_code].label+" informatika\nNatija: "+score+"/10 ("+(score*10)+"%)\nGuruhda umumiy natija yangilanadi. Ismingiz bilan ballingizni guruhga chiqarishni istasangiz /ulash yuboring.").catch(()=>{});
+ if(idx===n){
+  await qmsg(c,s.user_id,"✅ Test yakunlandi!\n"+quizFor(a).label+" · "+quizFor(a).title+"\nNatija: "+score+"/"+n+" ("+quizPct(score,n)+"%)\nGuruhda umumiy natija yangilanadi. Ismingiz bilan ballingizni guruhga chiqarishni istasangiz /ulash yuboring.").catch(()=>{});
   await updateGroup(c,a);
  }else await nextQuestion(c,a,changed);
 }
 async function resumeQuiz(c,a,s){
- if(s.state==="done"){await qmsg(c,s.user_id,"Bu testni ishlagansiz: "+s.score+"/10. /ulash — ixtiyoriy natijani guruhga chiqarish.");return;}
+ if(s.state==="done"){await qmsg(c,s.user_id,"Bu testni ishlagansiz: "+s.score+"/"+quizTotal(a)+". /ulash — ixtiyoriy natijani guruhga chiqarish.");return;}
  if(s.state==="sending"&&Date.now()-Date.parse(s.updated_at)>90000){
   const fresh=(await table(c,QT,qsel(s.code,s.user_id)+"&state=eq.sending&idx=eq."+s.idx,"PATCH",{state:"new",updated_at:now()}))[0];if(fresh)await nextQuestion(c,a,fresh);return;
  }
@@ -330,7 +330,7 @@ async function resumeQuiz(c,a,s){
   // If a Telegram close update was missed, recover a still-open poll if possible,
   // otherwise score the expired question as unanswered and continue.
   const p=await tg(c,"stopPoll",{chat_id:s.user_id,message_id:s.poll_message_id}).catch(()=>null);
-  const correct=quizBank[a.class_code].q[s.idx][2];
+  const correct=quizFor(a).q[s.idx][2];
   if(!p)await qmsg(c,s.user_id,"Oldingi savol vaqti tugagan; natijasi olinmagan bo‘lsa, javobsiz hisoblanadi.").catch(()=>{});
   await advance(c,a,s,!!p?.options?.[correct]?.voter_count);return;
  }
@@ -344,7 +344,7 @@ async function enterQuiz(c,m,code){
  if(s){await resumeQuiz(c,a,s);return;}
  s=(await table(c,QT,"?on_conflict=code,user_id","POST",{code,user_id:user},"resolution=ignore-duplicates,return=representation"))[0];
  if(!s)return;
- await qmsg(c,user,"📚 "+quizBank[a.class_code].label+" informatika testi\n10 savol, har biriga 60 soniya. Javobdan keyin yoki vaqt tugagach keyingi savol chiqadi. Guruhga umumiy natija yuboriladi.");
+ await qmsg(c,user,"📚 "+quizFor(a).label+" · "+quizFor(a).title+"\n"+quizTotal(a)+" savol, har biriga 60 soniya. Javobdan keyin yoki vaqt tugagach keyingi savol chiqadi. Guruhga umumiy natija yuboriladi.");
  await nextQuestion(c,a,s);
  await updateGroup(c,a);
 }
@@ -413,21 +413,21 @@ async function resultPages(c,name,query){
 }
 async function allQuizResults(c){
  const [assignments,attempts]=await Promise.all([
-  resultPages(c,QA,"?select=code,class_code,message_id&order=code.asc"),
+  resultPages(c,QA,"?select=code,class_code,message_id,quiz_draft_id,questions,quiz_title&order=code.asc"),
   resultPages(c,QT,"?select=code,user_id,state,score&order=code.asc,user_id.asc")
  ]);
  const classes=new Map(Object.keys(quizBank).map(key=>[key,{posted:0,students:new Map()}]));
  const byCode=new Map();
  for(const a of assignments){
   const s=classes.get(a.class_code);if(!s)continue;
-  byCode.set(a.code,a.class_code);if(a.message_id!=null)s.posted++;
+  byCode.set(a.code,{key:a.class_code,total:quizTotal(a)});if(a.message_id!=null)s.posted++;
  }
  // A repeated test from another group of the same class counts as one account.
  for(const a of attempts){
-  const s=classes.get(byCode.get(a.code));if(!s)continue;
+  const info=byCode.get(a.code),s=classes.get(info?.key);if(!s)continue;
   const uid=String(a.user_id);
   let p=s.students.get(uid);if(!p){p={done:false,best:null};s.students.set(uid,p);}
-  if(a.state==="done"){p.done=true;p.best=Math.max(p.best??0,Number(a.score)||0);}
+  if(a.state==="done"){p.done=true;p.best=Math.max(p.best??0,(Number(a.score)||0)*10/info.total);}
  }
  let started=0,finished=0,full=0,published=0,body="";
  for(const [key,s] of classes){
@@ -448,10 +448,200 @@ async function allQuizResults(c){
  +"✅ Yakunlagan: "+finished+"\n"
  +"⏳ Yakunlamagan: "+(started-finished)+"\n"
  +"🏆 10/10 olgan: "+full+"\n\n"+body
- +"ℹ️ Barcha e’lon qilingan testlar bo‘yicha. Bir sinfda takroriy ishtirok bitta Telegram hisob sifatida sanaladi; ball eng yuqori yakunlangan natijadan olinadi.\n\n🔄 Yangilash: /testnatija";
+ +"ℹ️ Barcha e’lon qilingan testlar bo‘yicha. Bir sinfda takroriy ishtirok bitta Telegram hisob sifatida sanaladi; ball eng yuqori yakunlangan natijadan olinadi va 10 ballik tizimga keltiriladi.\n\n🔄 Yangilash: /testnatija";
+}
+
+
+// Custom quiz import. Each question is [question, options, correctIndex|null].
+const QD="ustoz_quiz_drafts", LETTERS="ABCDEF";
+function clipLine(line,start,end){return {text:line.text.slice(start,end),bold:(line.bold||[]).map(([a,b])=>[Math.max(a,start)-start,Math.min(b,end)-start]).filter(([a,b])=>b>a)};}
+function trimLine(line){const s=line.text.search(/\S/);return s<0?{text:"",bold:[]}:clipLine(line,s,line.text.trimEnd().length);}
+function textLines(text,entities=[],start=0){
+ const result=[],bold=entities.filter(e=>e.type==="bold").map(e=>[e.offset,e.offset+e.length]);let pos=start;
+ for(const part of text.slice(start).split("\n")){const end=pos+part.length;result.push({text:part.replace(/\r$/,""),bold:bold.map(([a,b])=>[Math.max(a,pos)-pos,Math.min(b,end)-pos]).filter(([a,b])=>b>a)});pos=end+1;}return result;
+}
+function splitOptions(line){
+ const matches=[...line.text.matchAll(/(?:^|[\s;])(\*+\s*)?([A-Fa-f])\s*[\)\.:\-](?=\s|\*|[^\s])/g)];
+ if(matches.length<2||matches.some((m,i)=>i>0&&LETTERS.indexOf(m[2].toUpperCase())!==LETTERS.indexOf(matches[i-1][2].toUpperCase())+1))return [line];
+ const at=matches.map(m=>m.index+(m[0].match(/^[\s;]/)?.[0].length||0)),out=[];
+ if(at[0]>0&&line.text.slice(0,at[0]).trim())out.push(trimLine(clipLine(line,0,at[0])));
+ for(let i=0;i<at.length;i++)out.push(trimLine(clipLine(line,at[i],at[i+1]??line.text.length)));return out;
+}
+function answerOption(line){
+ const m=line.text.match(/^\s*(\*+\s*)?([A-Fa-f])\s*[\)\.:\-]\s*(.*)$/);if(!m)return null;
+ const tail=m[3],offset=line.text.length-tail.length,star=!!m[1]||/^\s*\*+/.test(tail)||/\*+\s*$/.test(tail);
+ const cleaned=tail.replace(/^\s*\*+\s*/,"").replace(/\s*\*+\s*$/,"").trim();
+ let total=0,bold=0;for(let i=offset;i<line.text.length;i++)if(!/[\s*]/.test(line.text[i])){total++;if((line.bold||[]).some(([a,b])=>i>=a&&i<b))bold++;}
+ return {letter:m[2].toUpperCase(),text:cleaned,star,bold:total>0&&bold/total>=0.55};
+}
+function parseQuizLines(raw,titleFallback="Yangi test"){
+ const lines=raw.map(x=>trimLine({text:String(x?.text||""),bold:Array.isArray(x?.bold)?x.bold:[]})).filter(x=>x.text).flatMap(splitOptions);
+ const questions=[],issues=[];let current=null,title=titleFallback;
+ const qprefix=/^(?:savol\s*)?(\d{1,3})\s*[\.\)\-:]\s*(.+)$/i;
+ const answerKey=/^(?:to[‘’ʻ']?g[‘’ʻ']?ri\s+javob|javob|answer)\s*[:\-]\s*([A-F])[\.\)]?$/i;
+ const firstNumber=lines.findIndex(x=>qprefix.test(x.text));
+ function push(){
+  if(!current)return;const opts=current.options,number=current.number||questions.length+1;
+  if(!current.text.trim()||opts.length<2||opts.length>6||opts.some((o,i)=>o.letter!==LETTERS[i]))issues.push("Savol "+number+": kamida 2 ta, ketma-ket A), B), C)... javob varianti bo‘lishi kerak.");
+  else if(current.text.length>280||opts.some(o=>!o.text||o.text.length>100))issues.push("Savol "+number+": savol 280, javob 100 belgidan oshmasin va bo‘sh bo‘lmasin.");
+  else if(new Set(opts.map(o=>o.text.toLowerCase())).size!==opts.length)issues.push("Savol "+number+": javob variantlari takrorlangan.");
+  else{
+   const stars=opts.map((o,i)=>o.star?i:-1).filter(i=>i>=0),bold=opts.map((o,i)=>o.bold?i:-1).filter(i=>i>=0);let correct=null;
+   if(current.keys.length){const keys=[...new Set(current.keys.map(x=>LETTERS.indexOf(x)))];if(keys.length===1&&keys[0]<opts.length&&(!stars.length||(stars.length===1&&stars[0]===keys[0])))correct=keys[0];}
+   else if(stars.length===1)correct=stars[0];else if(!stars.length&&bold.length===1)correct=bold[0];
+   if(questions.length<50)questions.push([current.text.trim(),opts.map(o=>o.text),correct]);else if(!issues.includes("50 tadan ortiq savol. Faylni qismlarga ajrating."))issues.push("50 tadan ortiq savol. Faylni qismlarga ajrating.");
+  }current=null;
+ }
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],t=line.text;
+  if(/^(?:mavzu|test nomi|sarlavha|title)\s*:/i.test(t)&&!current){title=t.replace(/^[^:]+:\s*/,"").trim().slice(0,160)||title;continue;}
+  const qm=t.match(qprefix);if(qm){push();current={number:qm[1],text:qm[2],options:[],keys:[]};continue;}
+  if(!current&&firstNumber>=0&&i<firstNumber)continue;
+  const key=t.match(answerKey);if(key&&current){current.keys.push(key[1].toUpperCase());continue;}
+  const opt=answerOption(line);if(opt){if(!current)issues.push("Savolsiz javob: "+t.slice(0,70));else current.options.push(opt);continue;}
+  if(/^\d{1,3}$/.test(t)&&current?.options.length)continue;
+  const next=lines[i+1]&&answerOption(lines[i+1]);
+  if(!current){current={number:0,text:t,options:[],keys:[]};continue;}
+  if(current.options.length>=2&&next?.letter==="A"){push();current={number:0,text:t,options:[],keys:[]};continue;}
+  if(!current.options.length)current.text+=" "+t;
+  else{const last=current.options[current.options.length-1];last.text+=" "+t.replace(/^\*+\s*|\s*\*+$/g,"");if(/^\*|\*$/.test(t))last.star=true;}
+ }
+ push();return {title:String(title||"Yangi test").trim().slice(0,160)||"Yangi test",questions,issues:issues.slice(0,25)};
+}
+function validCustom(questions){return Array.isArray(questions)&&questions.length>=1&&questions.length<=50&&questions.every(q=>Array.isArray(q)&&typeof q[0]==="string"&&q[0].length>0&&q[0].length<=280&&Array.isArray(q[1])&&q[1].length>=2&&q[1].length<=6&&q[1].every(o=>typeof o==="string"&&o.length>0&&o.length<=100)&&Number.isInteger(q[2])&&q[2]>=0&&q[2]<q[1].length);}
+const draftReady=d=>d&&(!d.issues?.length)&&validCustom(d.questions);
+function quizFor(a){const b=quizBank[a.class_code];if(a.quiz_draft_id||a.questions){if(!validCustom(a.questions))throw Error("Invalid saved custom quiz");return {label:b.label,title:a.quiz_title||"Yangi test",q:a.questions,topics:[]};}return {...b,title:"Informatika testi"};}
+function quizTotal(a){return quizFor(a).q.length;}
+function quizPct(score,n){return Math.round(score*100/Math.max(n,1));}
+async function downloadQuizFile(c,doc){
+ const name=String(doc.file_name||"test").slice(0,180),ext=name.toLowerCase().match(/\.(docx|pdf)$/)?.[1];
+ if(!ext)throw Error("Faqat Word .docx yoki PDF .pdf formatini yuboring. Eski .doc faylni .docx qilib saqlang.");
+ if(Number(doc.file_size||0)>8*1024*1024)throw Error("Fayl 8 MB dan oshmasin.");
+ const file=await tg(c,"getFile",{file_id:doc.file_id});if(!file?.file_path||Number(file.file_size||0)>8*1024*1024||file.file_path.includes(".."))throw Error("Telegram faylni yuklab bo‘lmadi yoki fayl katta.");
+ const data=await fetch("https://api.telegram.org/file/bot"+c.token+"/"+file.file_path,{signal:AbortSignal.timeout(25000)});
+ if(!data.ok||Number(data.headers.get("content-length")||0)>8*1024*1024)throw Error("Faylni yuklab bo‘lmadi yoki hajmi katta.");
+ const bytes=await data.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>8*1024*1024)throw Error("Fayl bo‘sh yoki 8 MB dan katta.");
+ const r=await fetch(c.url+"/functions/v1/ustoz-quiz-import",{method:"POST",headers:{"Content-Type":"application/octet-stream","x-ustoz-import-secret":c.secret,"x-quiz-file-type":ext,apikey:c.key},body:bytes,signal:AbortSignal.timeout(60000)});
+ let json;try{json=await r.json();}catch{}
+ if(!r.ok||!Array.isArray(json?.lines))throw Error(typeof json?.error==="string"?json.error.slice(0,220):"Faylni o‘qib bo‘lmadi. Word yoki matnli PDF yuboring.");
+ return {lines:json.lines,title:name.replace(/\.(docx|pdf)$/i,"").trim().slice(0,160)||"Yangi test"};
+}
+async function getDraft(c,id){if(!/^[a-f0-9]{32}$/.test(String(id)))return null;return (await table(c,QD,"?id=eq."+id+"&owner_id=eq."+c.owner+"&limit=1"))[0]||null;}
+async function latestDraft(c){return (await table(c,QD,"?owner_id=eq."+c.owner+"&order=updated_at.desc&limit=1"))[0]||null;}
+async function draftPreview(c,d){
+ const missing=d.questions.filter(q=>q[2]===null).length;
+ let intro="🧩 TEST LOYIHASI\n📚 "+d.title+"\n\nSavollar: "+d.questions.length+"\n✅ Javobi aniqlangan: "+(d.questions.length-missing)+"\n⚠️ Javobi aniqlanmagan: "+missing;
+ if(d.issues?.length)intro+="\n\n❗ Tuzilishi xato:\n"+d.issues.map(x=>"• "+x).join("\n")+"\n\nFaylni tuzatib qayta yuboring.";
+ await qmsg(c,Number(c.owner),intro.slice(0,3900));
+ let part="";
+ for(let i=0;i<d.questions.length;i++){
+  const [q,opts,correct]=d.questions[i],block=(i+1)+". "+q+"\n"+opts.map((x,j)=>(correct===j?"✅ ":"")+LETTERS[j]+") "+x).join("\n")+(correct===null?"\n⚠️ Javobni belgilang: /javob "+(i+1)+" B":"")+"\n\n";
+  if(part.length+block.length>3400){await qmsg(c,Number(c.owner),part);part="";}part+=block;
+ }
+ if(part)await qmsg(c,Number(c.owner),part);
+ const btns=[];
+ if(draftReady(d))btns.push([{text:"✅ Sinfni tanlash va yuborish",callback_data:"qchoose:"+d.id}]);
+ else if(missing&&!d.issues?.length){const ix=d.questions.findIndex(q=>q[2]===null);btns.push(d.questions[ix][1].map((_,j)=>({text:(ix+1)+"-"+LETTERS[j],callback_data:"qans:"+d.id+":"+ix+":"+j})));}
+ btns.push([{text:"📊 Ushbu test natijalari",callback_data:"qreport:"+d.id}],[{text:"📚 Testlarim",callback_data:"qlist"}]);
+ await qmsg(c,Number(c.owner),draftReady(d)?"✅ To‘g‘ri javoblar aniqlandi. Guruhga yuborishdan oldin tekshirib oling.":"⚠️ Test hali e’lon qilinmaydi. /javob savol_raqami A/B/C/D orqali to‘g‘rilang.",{reply_markup:{inline_keyboard:btns}});
+}
+async function makeDraft(c,lines,title,updateId){
+ const prior=(await table(c,QD,"?owner_id=eq."+c.owner+"&source_update_id=eq."+updateId+"&limit=1"))[0];if(prior)return draftPreview(c,prior);
+ const parsed=parseQuizLines(lines,title);
+ if(!parsed.questions.length){await qmsg(c,Number(c.owner),"❌ Test savollari aniqlanmadi.\n1. Kompyuter nima?\nA) Printer\n*B) Hisoblash qurilmasi\nC) Klaviatura\nD) Monitor"+(parsed.issues.length?"\n\n"+parsed.issues.slice(0,5).join("\n"):""));return;}
+ const row={id:crypto.randomUUID().replace(/-/g,""),owner_id:Number(c.owner),source_update_id:updateId,title:parsed.title,questions:parsed.questions,issues:parsed.issues};
+ const result=(await table(c,QD,"?on_conflict=owner_id,source_update_id","POST",row,"resolution=ignore-duplicates,return=representation"))[0]||(await table(c,QD,"?owner_id=eq."+c.owner+"&source_update_id=eq."+updateId+"&limit=1"))[0];
+ if(result)await draftPreview(c,result);
+}
+async function setDraftAnswer(c,d,index,opt){
+ if(!d||!Number.isInteger(index)||index<0||index>=d.questions.length||!Number.isInteger(opt)||opt<0||opt>=d.questions[index][1].length){await qmsg(c,Number(c.owner),"Savol raqami yoki javob varianti noto‘g‘ri. Masalan: /javob 3 B");return;}
+ const published=(await table(c,QA,"?quiz_draft_id=eq."+d.id+"&message_id=not.is.null&select=code&limit=1"))[0];
+ if(published){await qmsg(c,Number(c.owner),"Bu test e’lon qilingan. Eski natijalarni saqlash uchun tuzatishlarni yangi fayl sifatida import qiling.");return;}
+ const questions=d.questions.map((q,i)=>i===index?[q[0],q[1],opt]:q),changed=(await table(c,QD,"?id=eq."+d.id+"&owner_id=eq."+c.owner,"PATCH",{questions,updated_at:now()}))[0];if(!changed)return;
+ const missing=questions.findIndex(q=>q[2]===null),msg="✅ "+(index+1)+"-savol javobi "+LETTERS[opt]+" qilib belgilandi.";
+ if(draftReady(changed))await qmsg(c,Number(c.owner),msg+"\nTest tayyor.",{reply_markup:{inline_keyboard:[[{text:"✅ Sinfni tanlash va yuborish",callback_data:"qchoose:"+d.id}],[{text:"🔎 Testni ko‘rish",callback_data:"qview:"+d.id}]]}});
+ else if(missing>=0&&!changed.issues?.length)await qmsg(c,Number(c.owner),msg+"\n\n"+(missing+1)+". "+questions[missing][0]+"\n"+questions[missing][1].map((x,j)=>LETTERS[j]+") "+x).join("\n"),{reply_markup:{inline_keyboard:[questions[missing][1].map((_,j)=>({text:LETTERS[j],callback_data:"qans:"+d.id+":"+missing+":"+j}))]}});
+ else await qmsg(c,Number(c.owner),msg+"\nTuzilishi xato savollar bor; faylni tuzatish kerak.");
+}
+async function draftReport(c,d){
+ const rows=await table(c,QA,"?quiz_draft_id=eq."+d.id+"&message_id=not.is.null&order=created_at.desc&limit=100");
+ if(!rows.length){await qmsg(c,Number(c.owner),"Bu test hali guruhga e’lon qilinmagan.");return;}
+ let body="📊 "+d.title+"\n"+d.questions.length+" savol\n\n";
+ for(const a of rows){
+  const group=await tg(c,"getChat",{chat_id:a.chat_id}).catch(()=>null);
+  body+="🏫 "+quizBank[a.class_code].label+" · "+String(group?.title||"Sinf guruhi").slice(0,70)+"\n"+await summary(c,a)+"\n\n";
+  if(body.length>3400){await qmsg(c,Number(c.owner),body.slice(0,3900));body="";}
+ }
+ if(body)await qmsg(c,Number(c.owner),body);
+}
+
+async function draftList(c){
+ const rows=await table(c,QD,"?owner_id=eq."+c.owner+"&order=created_at.desc&limit=20");
+ if(!rows.length){await qmsg(c,Number(c.owner),"📚 Hali test yaratmagansiz. .docx yoki .pdf yuboring yoki /testmatn buyrug‘idan foydalaning.");return;}
+ await qmsg(c,Number(c.owner),"📚 SIZ YARATGAN TESTLAR\nSo‘nggi "+rows.length+" ta loyiha:",{reply_markup:{inline_keyboard:rows.map(d=>[{text:(draftReady(d)?"✅ ":"⚠️ ")+d.title.slice(0,45)+" · "+d.questions.length+" savol",callback_data:"qview:"+d.id}])}});
+}
+async function pickDraftClass(c,d){
+ if(!draftReady(d)){await qmsg(c,Number(c.owner),"Javoblar yoki savol tuzilishida xato bor. Avval testni tuzating.");return;}
+ const keys=Object.keys(quizBank);await qmsg(c,Number(c.owner),"📚 "+d.title+"\nQaysi sinf guruhiga yuboramiz?",{reply_markup:{inline_keyboard:[keys.slice(0,2),keys.slice(2,4),keys.slice(4,6)].map(row=>row.map(k=>({text:quizBank[k].label,callback_data:"qclass:"+d.id+":"+k})))}});
+}
+async function pickDraftGroup(c,d,key){
+ if(!draftReady(d)||!quizBank[key])return;
+ const groups=await table(c,QG,"?class_code=eq."+key+"&order=updated_at.desc&limit=20"),me=await tg(c,"getMe"),options=[];
+ for(const g of groups){
+  const member=await tg(c,"getChatMember",{chat_id:g.chat_id,user_id:me.id}).catch(()=>null);if(!isAdminStatus(member))continue;
+  const chat=await tg(c,"getChat",{chat_id:g.chat_id}).catch(()=>null);
+  options.push([{text:"📤 "+String(chat?.title||quizBank[key].label+" guruhi").slice(0,48),callback_data:"qpublish:"+d.id+":"+g.chat_id}]);
+ }
+ if(!options.length){await qmsg(c,Number(c.owner),"⚠️ "+quizBank[key].label+" sinfiga bot administrator qilingan guruh topilmadi. /guruhlar orqali tekshiring.");return;}
+ await qmsg(c,Number(c.owner),"Tasdiqlang: "+d.title+" · "+d.questions.length+" savol.\nQaysi guruhga yuboramiz?",{reply_markup:{inline_keyboard:options}});
+}
+async function publishDraft(c,d,chatId,updateId){
+ if(!draftReady(d)||!/^-\d{1,16}$/.test(String(chatId)))return;
+ const g=(await table(c,QG,"?chat_id=eq."+chatId+"&limit=1"))[0];if(!g||!quizBank[g.class_code]){await qmsg(c,Number(c.owner),"Guruh yoki sinf aniqlanmadi.");return;}
+ const bot=await tg(c,"getMe"),member=await tg(c,"getChatMember",{chat_id:Number(chatId),user_id:bot.id}).catch(()=>null);if(!isAdminStatus(member)){await qmsg(c,Number(c.owner),"Bot ushbu guruhda administrator emas.");return;}
+ const filter="?quiz_draft_id=eq."+d.id+"&chat_id=eq."+chatId+"&limit=1";let a=(await table(c,QA,filter))[0];
+ if(a?.message_id){await qmsg(c,Number(c.owner),"Bu test ushbu guruhga avval yuborilgan.");return;}
+ if(!a){const row={code:crypto.randomUUID().replace(/-/g,""),class_code:g.class_code,chat_id:Number(chatId),source_update_id:updateId,quiz_draft_id:d.id,quiz_title:d.title,questions:d.questions};try{a=(await table(c,QA,"","POST",row))[0];}catch{a=(await table(c,QA,filter))[0];}}
+ if(!a||a.message_id){await qmsg(c,Number(c.owner),"Test allaqachon yuborilgan yoki saqlanmadi.");return;}
+ const lock=(await table(c,QG,gfilter(chatId)+"&publishing=eq.false","PATCH",{publishing:true,updated_at:now()}))[0];
+ if(!lock){await qmsg(c,Number(c.owner),"Guruhda test yuborilmoqda. Bir ozdan keyin qayta tekshiring.");return;}
+ try{a=(await table(c,QA,filter))[0];if(a.message_id)return;
+  const post=await qmsg(c,a.chat_id,groupText(a,await summary(c,a)),{reply_markup:mark(a,bot.username)});
+  await table(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id});
+  await qmsg(c,Number(c.owner),"✅ "+quizBank[g.class_code].label+" sinf guruhiga "+d.title+" ("+d.questions.length+" savol) yuborildi.");
+ }finally{await table(c,QG,gfilter(chatId),"PATCH",{publishing:false,updated_at:now()});}
+}
+function importHelp(){return "🧩 YANGI TEST YARATISH\n\n📎 Word (.docx) yoki matnli PDF (.pdf) faylini shu botga yuboring (8 MB gacha, PDF 25 betgacha).\n\nYoki savollarni shu chatga matn ko‘rinishida yuboring (masalan /testmatn bilan):\n\n/testmatn\nMavzu: Informatika\n1. Kompyuter nima?\nA) Printer\n*B) Hisoblash qurilmasi\nC) Monitor\nD) Sichqoncha\n\nTo‘g‘ri javobni * yulduzcha bilan yoki Word/PDFda butun javob matnini qalin qilib belgilang. Javob: B ko‘rinishi ham ishlaydi.\n\n1–50 savol, har birida 2–6 variant, 60 soniya.\n\n❗ Noaniq javob uchun /javob 3 B yozing. Testni avval ko‘rib chiqasiz, keyin sinfni tanlab yuborasiz.\n📚 Saqlangan testlar: /testlarim";}
+async function customQuizRoute(c,u){
+ const cb=u.callback_query;
+ if(cb&&typeof cb.data==="string"&&/^(?:qchoose:|qclass:|qpublish:|qview:|qans:|qreport:|qlist$)/.test(cb.data)){
+  if(String(cb.from?.id)!==c.owner||cb.message?.chat?.type!=="private"||String(cb.message?.chat?.id)!==c.owner){await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:"Bu amal faqat ustozga tegishli.",show_alert:true}).catch(()=>{});return true;}
+  await tg(c,"answerCallbackQuery",{callback_query_id:cb.id}).catch(()=>{});
+  if(cb.data==="qlist"){await draftList(c);return true;}
+  const [action,id,arg,second]=cb.data.split(":"),d=await getDraft(c,id);
+  if(!d){await qmsg(c,Number(c.owner),"Test loyihasi topilmadi.");return true;}
+  if(action==="qview")await draftPreview(c,d);else if(action==="qreport")await draftReport(c,d);else if(action==="qchoose")await pickDraftClass(c,d);else if(action==="qclass")await pickDraftGroup(c,d,arg);else if(action==="qpublish")await publishDraft(c,d,arg,u.update_id);else if(action==="qans")await setDraftAnswer(c,d,Number(arg),Number(second));return true;
+ }
+ const m=u.message;if(!m||m.chat?.type!=="private"||String(m.from?.id)!==c.owner||String(m.chat?.id)!==c.owner)return false;
+ if(m.document){
+  await qmsg(c,Number(c.owner),"⏳ Fayl tekshirilmoqda, savollar va to‘g‘ri javoblar ajratilmoqda...");
+  try{const d=await downloadQuizFile(c,m.document);await makeDraft(c,d.lines,d.title,u.update_id);}
+  catch(e){const msg=String(e?.message||"");await qmsg(c,Number(c.owner),"❌ "+(/^(?:Faqat|Fayl|Telegram|Word|PDF|Bu |Parolli|Skanerlangan)/.test(msg)&&msg.length<250?msg:"Fayl importida xatolik. Faylni qayta yuboring yoki /testmatn orqali matn kiriting."));}
+  return true;
+ }
+ const t=typeof m.text==="string"?m.text:"";
+ if(t.trim()===MENU[12]||/^\/yangitest(?:@\w+)?\s*$/i.test(t)){await send(c,Number(c.owner),importHelp());return true;}
+ if(t.trim()===MENU[13]||/^\/testlarim(?:@\w+)?\s*$/i.test(t)){await draftList(c);return true;}
+ const manual=t.match(/^\/testmatn(?:@\w+)?(?:\s+|$)/i);
+ if(manual){if(!t.slice(manual[0].length).trim()){await send(c,Number(c.owner),importHelp());return true;}await makeDraft(c,textLines(t,m.entities||[],manual[0].length),"Yangi test",u.update_id);return true;}
+ if(/(?:^|\n)\s*(?:savol\s*)?\d{1,3}\s*[.)\-:]/i.test(t)&&/(?:^|\n)\s*\*?\s*A\s*[.)\-:]/i.test(t)&&/(?:^|\n)\s*\*?\s*B\s*[.)\-:]/i.test(t)){await makeDraft(c,textLines(t,m.entities||[]),"Yangi test",u.update_id);return true;}
+ const answer=t.trim().match(/^\/javob(?:@\w+)?\s+(\d{1,2})\s+([A-F])$/i);
+ if(answer){await setDraftAnswer(c,await latestDraft(c),Number(answer[1])-1,LETTERS.indexOf(answer[2].toUpperCase()));return true;}
+ return false;
 }
 
 async function quizRoute(c,u){
+ if(await customQuizRoute(c,u))return true;
  if(await quizGroupEvents(c,u))return true;
  const p=u.poll,answer=u.poll_answer;
  if(p||answer){
@@ -460,7 +650,7 @@ async function quizRoute(c,u){
   const s=(await table(c,QT,"?poll_id=eq."+pollId+"&state=eq.waiting&limit=1"))[0];
   if(!s)return true;
   const a=await assignment(c,s.code);if(!a)return true;
-  const correct=quizBank[a.class_code].q[s.idx][2];
+  const correct=quizFor(a).q[s.idx][2];
   if(answer){
    if(String(answer.user?.id)!==String(s.user_id)||!answer.option_ids?.length)return true;
    await advance(c,a,s,answer.option_ids.includes(correct));
@@ -493,7 +683,7 @@ async function quizRoute(c,u){
    if(s.shared){await qmsg(c,user,"Natijangiz avval guruhga yuborilgan.");return true;}
    const claim=(await table(c,QT,qsel(s.code,user)+"&shared=eq.false","PATCH",{shared:true}))[0];if(!claim)return true;
    const name=[m.from.first_name,m.from.last_name].filter(Boolean).join(" ").slice(0,100);
-   try{await qmsg(c,a.chat_id,"🎓 "+name+" — "+quizBank[a.class_code].label+" testi: "+s.score+"/10 ("+(s.score*10)+"%).",{...groupExtra(a)});await qmsg(c,user,"Natijangiz guruhga yuborildi.");}
+   try{await qmsg(c,a.chat_id,"🎓 "+name+" — "+quizFor(a).label+" · "+quizFor(a).title+": "+s.score+"/"+quizTotal(a)+" ("+quizPct(s.score,quizTotal(a))+"%).",{...groupExtra(a)});await qmsg(c,user,"Natijangiz guruhga yuborildi.");}
    catch{await table(c,QT,qsel(s.code,user),"PATCH",{shared:false});await qmsg(c,user,"Guruhga yuborilmadi. Keyinroq /ulash ni qayta yuboring.").catch(()=>{});}
    return true;
   }
