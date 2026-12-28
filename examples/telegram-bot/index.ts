@@ -159,7 +159,7 @@ async function summary(c,a){
 }
 function groupText(a,stats){
  const b=quizFor(a),n=b.q.length;
- return "📣 DIQQAT, AZIZ O‘QUVCHILAR!\n\n🎓 21-maktab "+(a.teacher_subject?a.teacher_subject+" fani o‘qituvchisi ":a.teacher_name?"o‘qituvchisi ":"informatika fani o‘qituvchisi ")+(a.teacher_name||"Mirzaqulov Qobiljon")+" ustozning "+b.label+" sinfi uchun testi tayyor!\n\n📚 "+(a.quiz_draft_id?"Mavzu: "+b.title:"Takrorlash uchun oxirgi 3 mavzu:\n"+b.topics.map(x=>"• "+x).join("\n"))+"\n\n📝 "+n+" ta savol.\n⏱ Har biriga 60 soniya · Maksimal "+n+" ball.\n💪 Savollarni diqqat bilan o‘qing va mustaqil ishlang.\n\n▶️ Pastdagi tugmani bosing. Testni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+(a.vacation_date?"\n\n🕗 Ta’til testi bugun 20:00 gacha ochiq.":"\n\nHavola 7 kun amal qiladi.");
+ return "📣 DIQQAT, AZIZ O‘QUVCHILAR!\n\n🎓 21-maktab "+(a.teacher_subject?a.teacher_subject+" fani o‘qituvchisi ":a.teacher_name?"o‘qituvchisi ":"informatika fani o‘qituvchisi ")+(a.teacher_name||"Mirzaqulov Qobiljon")+" ustozning "+b.label+" sinfi uchun testi tayyor!\n\n📚 "+(a.quiz_draft_id?"Mavzu: "+b.title:"Takrorlash uchun oxirgi 3 mavzu:\n"+b.topics.map(x=>"• "+x).join("\n"))+"\n\n📝 "+n+" ta savol.\n⏱ Har biriga 60 soniya · Maksimal "+n+" ball.\n💪 Savollarni diqqat bilan o‘qing va mustaqil ishlang.\n\n▶️ Pastdagi tugmani bosing. Testni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+(a.vacation_date?"\n\n🕓 Ta’til testi 16:00–20:00 oralig‘ida ochiq.":"\n\nHavola 7 kun amal qiladi.");
 }
 function mark(a,username){return {inline_keyboard:[[{text:"▶️ Testni boshlash",url:"https://t.me/"+username+"?start=q"+a.code}]]};}
 async function updateGroup(c,a){
@@ -305,21 +305,24 @@ async function isMember(c,a,user){
  return ["creator","administrator","member"].includes(member?.status)||(member?.status==="restricted"&&member.is_member);
 }
 async function nextQuestion(c,a,s){
+ const remaining=a.vacation_date?Math.floor((Date.parse(a.expires_at)-Date.now())/1000):60;
+ if(a.vacation_date&&remaining<5){await qmsg(c,s.user_id,"🕗 Bugungi test uchun vaqt tugadi (20:00).").catch(()=>{});return;}
+ const period=Math.min(60,remaining);
  const n=quizTotal(a);if(s.idx>=n||s.state==="done")return;
  const filter=qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.new";
  const claim=(await table(c,QT,filter,"PATCH",{state:"sending",updated_at:now()}))[0];
  if(!claim)return;
  const [question,options,correct]=quizFor(a).q[s.idx];
  try{
-  const p=await tg(c,"sendPoll",{chat_id:s.user_id,question:(s.idx+1)+"/"+n+". "+question,options:options.map(text=>({text})),type:"quiz",is_anonymous:false,correct_option_ids:[correct],correct_option_id:correct,open_period:60,allows_multiple_answers:false});
-  await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.sending","PATCH",{state:"waiting",poll_id:p.poll.id,poll_message_id:p.message_id,deadline:new Date((Number(p.date)||Math.floor(Date.now()/1000)+1)*1000+60000).toISOString(),updated_at:now()});
+  const p=await tg(c,"sendPoll",{chat_id:s.user_id,question:(s.idx+1)+"/"+n+". "+question,options:options.map(text=>({text})),type:"quiz",is_anonymous:false,correct_option_ids:[correct],correct_option_id:correct,open_period:period,allows_multiple_answers:false});
+  await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.sending","PATCH",{state:"waiting",poll_id:p.poll.id,poll_message_id:p.message_id,deadline:new Date((Number(p.date)||Math.floor(Date.now()/1000)+1)*1000+period*1000).toISOString(),updated_at:now()});
  }catch(e){
   await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.sending","PATCH",{state:"new",updated_at:now()});
   await qmsg(c,s.user_id,"Savol yuborilmadi. /davom orqali qayta urinib ko‘ring.").catch(()=>{});
  }
 }
 async function advance(c,a,s,correct){
- if(s.state!=="waiting")return;
+ if(s.state!=="waiting"||a.vacation_date&&Date.now()>=Date.parse(a.expires_at))return;
  const n=quizTotal(a),idx=s.idx+1,score=s.score+(correct?1:0);
  const changed=(await table(c,QT,qsel(s.code,s.user_id)+"&idx=eq."+s.idx+"&state=eq.waiting","PATCH",{idx,score,state:idx===n?"done":"new",poll_id:null,poll_message_id:null,deadline:null,updated_at:now()}))[0];
  if(!changed)return;
@@ -330,6 +333,7 @@ async function advance(c,a,s,correct){
 }
 async function resumeQuiz(c,a,s){
  if(s.state==="done"){await qmsg(c,s.user_id,"Bu testni ishlagansiz: "+s.score+"/"+quizTotal(a)+". /ulash — ixtiyoriy natijani guruhga chiqarish.");return;}
+ if(a.vacation_date&&Date.now()>=Date.parse(a.expires_at)){await qmsg(c,s.user_id,"🕗 Bugungi test 20:00 da yopildi.");return;}
  if(s.state==="sending"&&Date.now()-Date.parse(s.updated_at)>90000){
   const fresh=(await table(c,QT,qsel(s.code,s.user_id)+"&state=eq.sending&idx=eq."+s.idx,"PATCH",{state:"new",updated_at:now()}))[0];if(fresh)await nextQuestion(c,a,fresh);return;
  }
@@ -346,7 +350,7 @@ async function resumeQuiz(c,a,s){
 }
 async function enterQuiz(c,m,code){
  const a=await assignment(c,code),user=m.from.id;
- if(!a||Date.parse(a.expires_at)<Date.now()){await qmsg(c,user,"Test havolasi eskirgan. Ustozdan yangi test so‘rang.");return;}
+ if(!a||Date.parse(a.expires_at)<=Date.now()){await qmsg(c,user,"Test havolasi eskirgan. Ustozdan yangi test so‘rang.");return;}
  if(!await isMember(c,a,user)){await qmsg(c,user,"Test faqat u berilgan sinf guruhi a’zolari uchun. Avval o‘sha guruhga kiring.");return;}
  let s=(await table(c,QT,qsel(code,user)))[0];
  if(s){await resumeQuiz(c,a,s);return;}
