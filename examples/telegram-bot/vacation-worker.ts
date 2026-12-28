@@ -66,7 +66,7 @@ async function deliverSlide(c,date,p,g,late=false){
  if(!p.slide_b64||!p.slide_filename||!p.source_reference)return false;
  const f=filter(date,9,g.chat_id);
  const prior=(await db(c,DEL,f+"&limit=1"))[0];if(prior?.state==="sent"||prior?.message_id)return true;
- const text="📚 TA’TILDA MAVZUNI TAKRORLAYMIZ\n\n👨‍🏫 Mirzaqulov Qobiljon ustoz · Informatika\n🏫 "+label(p.class_code)+" sinf · "+dateLabel(date)+"\n📖 Mavzu: "+topic(p)+"\n\nIlovadagi 5 slaydni diqqat bilan o‘qing va mustaqil mashqni bajaring.\n\n🕓 "+(late?"Bugungi test 16:00–20:00 oralig‘ida ochiq bo‘ladi.":"Bugun soat 16:00 da aynan shu mavzudan 10 savollik test yuboriladi.")+"\n⏱ Test 20:00 gacha ochiq. Har savolga 60 soniya.\n\nManba: "+p.source_reference;
+ const text="📚 TA’TILDA MAVZUNI TAKRORLAYMIZ\n\n👨‍🏫 Mirzaqulov Qobiljon ustoz · Informatika\n🏫 "+label(p.class_code)+" sinf · "+dateLabel(date)+"\n📖 Mavzu: "+topic(p)+"\n\nIlovadagi 5 slaydni diqqat bilan o‘qing va mustaqil mashqni bajaring.\n\n🕓 "+(late?"Bugungi test 14:00–18:00 oralig‘ida ochiq bo‘ladi.":"Bugun soat 14:00 da aynan shu mavzudan 10 savollik test yuboriladi.")+"\n⏱ Test 18:00 gacha ochiq. Har savolga 60 soniya.\n\nManba: "+p.source_reference;
  await deliver(c,date,9,g.chat_id,p.class_code,null,text,null,null,{filename:p.slide_filename,base64:p.slide_b64});
  const after=(await db(c,DEL,f+"&limit=1"))[0];return after?.state==="sent"||!!after?.message_id;
 }
@@ -91,8 +91,8 @@ async function publish(c,date,plans){
    // An administrator-selected class code is required; never send to unregistered chats.
    const a0=await db(c,"rpc/ustoz_vacation_prepare","","POST",{p_owner:Number(c.owner),p_date:date,p_class:p.class_code,p_chat:Number(g.chat_id)});
    const a=Array.isArray(a0)?a0[0]:a0;if(!a?.code||a.message_id!=null)continue;
-   const text="📚 TA’TIL DAVRIDA BILIMNI MUSTAHKAMLASH\n\n👨‍🏫 Mirzaqulov Qobiljon ustoz · Informatika\n🏫 "+label(p.class_code)+" sinf · "+dateLabel(date)+"\n\n"+p.title.replace(/^Ta’til takrorlash \d{4}-\d{2}-\d{2} — /,"")+"\n\n📝 Ertalabgi slayd mavzusidan 10 ta savol.\n⏱ Har savolga 60 soniya.\n🕓 16:00–20:00: 4 soat davomida ishlash mumkin.\n\nAziz o‘quvchilar, bilimlaringizni sinab ko‘ring! Quyidagi tugma orqali testni mustaqil ishlang.\n\n"+statText(stats([]));
-   await deliver(c,date,16,g.chat_id,p.class_code,a.code,text,button(a,bot.username),async post=>{
+   const text="📚 TA’TIL DAVRIDA BILIMNI MUSTAHKAMLASH\n\n👨‍🏫 Mirzaqulov Qobiljon ustoz · Informatika\n🏫 "+label(p.class_code)+" sinf · "+dateLabel(date)+"\n\n"+p.title.replace(/^Ta’til takrorlash \d{4}-\d{2}-\d{2} — /,"")+"\n\n📝 Ertalabgi slayd mavzusidan 10 ta savol.\n⏱ Har savolga 60 soniya.\n🕓 14:00–18:00: 4 soat davomida ishlash mumkin.\n\nAziz o‘quvchilar, bilimlaringizni sinab ko‘ring! Quyidagi tugma orqali testni mustaqil ishlang.\n\n"+statText(stats([]));
+   await deliver(c,date,14,g.chat_id,p.class_code,a.code,text,button(a,bot.username),async post=>{
     await db(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id,published_at:Number.isFinite(post.date)?new Date(post.date*1000).toISOString():now()});
    });
   }
@@ -100,14 +100,14 @@ async function publish(c,date,plans){
 }
 async function updates(c,date,hour,plans){
  const assignments=await pages(c,QA,"?vacation_date=eq."+date+"&message_id=not.is.null&select=code,chat_id,class_code,quiz_title,message_id&order=code.asc");
- const bot=hour<20?await tg(c,"getMe"):null,all=[];
+ const bot=hour<18?await tg(c,"getMe"):null,all=[];
  for(const a of assignments){
   const rows=await attempts(c,a),st=stats(rows);all.push({a,rows,st});
-  const text=(hour===20?"🏁 BUGUNGI YAKUNIY TEST HISOBOTI":"📊 TA’TIL TESTI — SOATLIK HISOBOT")+"\n"+dateLabel(date)+" · "+String(hour).padStart(2,"0")+":00 · "+label(a.class_code)+" sinf\n👨‍🏫 Mirzaqulov Qobiljon ustoz\n📖 "+topic({title:a.quiz_title})+"\n\n"+statText(st)+(hour<20?"\n\nHali ishlamagan o‘quvchilar, testni 20:00 gacha yakunlang!":"\n\nIshtirokingiz uchun rahmat! Natijalar 20:00 holatiga.");
-  await deliver(c,date,hour,a.chat_id,a.class_code,a.code,text,hour<20?button(a,bot.username):null);
-  if(hour===20)await tg(c,"editMessageReplyMarkup",{chat_id:a.chat_id,message_id:a.message_id,reply_markup:{inline_keyboard:[]}}).catch(()=>{});
+  const text=(hour===18?"🏁 BUGUNGI YAKUNIY TEST HISOBOTI":"📊 TA’TIL TESTI — SOATLIK HISOBOT")+"\n"+dateLabel(date)+" · "+String(hour).padStart(2,"0")+":00 · "+label(a.class_code)+" sinf\n👨‍🏫 Mirzaqulov Qobiljon ustoz\n📖 "+topic({title:a.quiz_title})+"\n\n"+statText(st)+(hour<18?"\n\nHali ishlamagan o‘quvchilar, testni 18:00 gacha yakunlang!":"\n\nIshtirokingiz uchun rahmat! Natijalar 18:00 holatiga.");
+  await deliver(c,date,hour,a.chat_id,a.class_code,a.code,text,hour<18?button(a,bot.username):null);
+  if(hour===18)await tg(c,"editMessageReplyMarkup",{chat_id:a.chat_id,message_id:a.message_id,reply_markup:{inline_keyboard:[]}}).catch(()=>{});
  }
- if(hour!==20)return;
+ if(hour!==18)return;
  const students=new Set(),finished=new Set();let startedAttempts=0,finishedAttempts=0,body="";
  for(const p of plans){
   const matching=all.filter(x=>x.a.class_code===p.class_code),st=new Set(),done=new Set();let count=0,finishedCount=0;
@@ -115,14 +115,14 @@ async function updates(c,date,hour,plans){
   startedAttempts+=count;finishedAttempts+=finishedCount;
   body+=label(p.class_code)+" · "+topic(p)+"\n   "+(matching.length?matching.length+" guruhda e’lon qilindi\n   Boshlagan: "+st.size+" | Yakunlagan: "+done.size:"⚠️ E’lon qilinmadi (guruh/admin holatini tekshiring)")+"\n";
  }
- const text="🏁 TA’TIL TESTLARI — KUN YAKUNI\n"+dateLabel(date)+" · 20:00 (Toshkent vaqti)\n\n"+body+"\n📤 E’lonlar: "+assignments.length+"\n👥 Noyob boshlaganlar: "+students.size+"\n✅ Noyob yakunlaganlar: "+finished.size+"\n📝 Boshlangan test ishlashlar: "+startedAttempts+"\n🏁 Yakunlangan test ishlashlar: "+finishedAttempts+"\n\nNatijalar soat 20:00 holatiga.";
- await deliver(c,date,20,Number(c.owner),null,null,text,null);
+ const text="🏁 TA’TIL TESTLARI — KUN YAKUNI\n"+dateLabel(date)+" · 18:00 (Toshkent vaqti)\n\n"+body+"\n📤 E’lonlar: "+assignments.length+"\n👥 Noyob boshlaganlar: "+students.size+"\n✅ Noyob yakunlaganlar: "+finished.size+"\n📝 Boshlangan test ishlashlar: "+startedAttempts+"\n🏁 Yakunlangan test ishlashlar: "+finishedAttempts+"\n\nNatijalar soat 18:00 holatiga.";
+ await deliver(c,date,18,Number(c.owner),null,null,text,null);
 }
 async function tick(c,clock=local()){
- if(clock.date<START||clock.date>END||["2026-12-31","2027-01-01","2027-01-02"].includes(clock.date)||![9,16,17,18,19,20].includes(clock.hour)||clock.minute>14)return {skipped:true};
+ if(clock.date<START||clock.date>END||["2026-12-31","2027-01-01","2027-01-02"].includes(clock.date)||![9,14,15,16,17,18].includes(clock.hour)||clock.minute>14)return {skipped:true};
  const plans=await db(c,PLAN,"?test_date=eq."+clock.date+"&enabled=eq.true&order=class_code.asc");
  if(!plans.length)return {skipped:true};
- if(clock.hour===9)await sendReviewSlides(c,clock.date,plans);else if(clock.hour===16)await publish(c,clock.date,plans);else await updates(c,clock.date,clock.hour,plans);
+ if(clock.hour===9)await sendReviewSlides(c,clock.date,plans);else if(clock.hour===14)await publish(c,clock.date,plans);else await updates(c,clock.date,clock.hour,plans);
  return {ok:true,date:clock.date,hour:clock.hour,classes:plans.map(x=>x.class_code)};
 }
 Deno.serve(async req=>{
