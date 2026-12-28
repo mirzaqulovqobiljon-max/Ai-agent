@@ -297,7 +297,7 @@ async function createAssignment(c,m,code,updateId,automatic=false){
   }
   if(!a||String(a.chat_id)!==String(m.chat.id)||a.class_code!==code||a.message_id)return;
   const post=await qmsg(c,a.chat_id,groupText(a,await summary(c,a)),{...groupExtra(a),reply_markup:mark(a,bot.username)});
-  await table(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id});
+  await table(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id,published_at:publicationTime(post)});
  }finally{await table(c,QG,gfilter(m.chat.id),"PATCH",{publishing:false,updated_at:now()});}
 }
 async function isMember(c,a,user){
@@ -579,7 +579,7 @@ async function draftReport(c,d){
  let body="📊 "+d.title+"\n"+d.questions.length+" savol\n\n";
  for(const a of rows){
   const group=await tg(c,"getChat",{chat_id:a.chat_id}).catch(()=>null);
-  body+="🏫 "+classLabel(a.class_code)+" · "+String(group?.title||"Sinf guruhi").slice(0,70)+"\n"+await summary(c,a)+"\n\n";
+  body+="🏫 "+classLabel(a.class_code)+" · "+String(group?.title||"Sinf guruhi").slice(0,70)+"\n📅 "+(a.published_at?"":"≈ ")+reportDate(a.published_at||a.created_at)+"\n"+await summary(c,a)+"\n\n";
   if(body.length>3400){await qmsg(c,Number(c.owner),body.slice(0,3900));body="";}
  }
  if(body)await qmsg(c,Number(c.owner),body);
@@ -621,18 +621,21 @@ async function publishDraft(c,d,chatId,updateId){
  if(!lock){await qmsg(c,Number(c.owner),"Guruhda test yuborilmoqda. Bir ozdan keyin qayta tekshiring.");return;}
  try{a=(await table(c,QA,filter))[0];if(a.message_id)return;
   const post=await qmsg(c,a.chat_id,groupText(a,await summary(c,a)),{reply_markup:mark(a,bot.username)});
-  await table(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id});
+  await table(c,QA,"?code=eq."+a.code,"PATCH",{message_id:post.message_id,published_at:publicationTime(post)});
   await qmsg(c,Number(c.owner),"✅ "+classLabel(g.class_code)+" sinf guruhiga "+d.title+" ("+d.questions.length+" savol) yuborildi.");
  }finally{await table(c,QG,gfilter(chatId),"PATCH",{publishing:false,updated_at:now()});}
 }
 function importHelp(){return "🧩 YANGI TEST YARATISH\n\n📎 Word (.docx) yoki matnli PDF (.pdf) faylini shu botga yuboring (8 MB gacha, PDF 25 betgacha).\n\nYoki savollarni shu chatga matn ko‘rinishida yuboring (masalan /testmatn bilan):\n\n/testmatn\nMavzu: Informatika\n1. Kompyuter nima?\nA) Printer\n*B) Hisoblash qurilmasi\nC) Monitor\nD) Sichqoncha\n\nTo‘g‘ri javobni * yulduzcha bilan yoki Word/PDFda butun javob matnini qalin qilib belgilang. Javob: B ko‘rinishi ham ishlaydi.\n\n1–50 savol, har birida 2–6 variant, 60 soniya.\n\n❗ Noaniq javob uchun /javob 3 B yozing. Testni avval ko‘rib chiqasiz, keyin sinfni tanlab yuborasiz.\n📚 Saqlangan testlar: /testlarim";}
 async function customQuizRoute(c,u){
  const cb=u.callback_query;
- if(cb&&typeof cb.data==="string"&&/^(?:qchoose:|qclass:|qpublish:|qview:|qans:|qreport:|qedit:|qeditlist:|qlist$|qfile$|qtext$|qmenu$)/.test(cb.data)){
+ if(cb&&typeof cb.data==="string"&&/^(?:qchoose:|qclass:|qpublish:|qview:|qans:|qreport:|qedit:|qeditlist:|qlist$|qfile$|qtext$|qmenu$|qguide$|qcreate$|qgroup$)/.test(cb.data)){
   if(String(cb.from?.id)!==c.owner||cb.message?.chat?.type!=="private"||String(cb.message?.chat?.id)!==c.owner){await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:"Bu amal faqat ustozga tegishli.",show_alert:true}).catch(()=>{});return true;}
   await tg(c,"answerCallbackQuery",{callback_query_id:cb.id}).catch(()=>{});
   if(cb.data==="qlist"){await draftList(c);return true;}
   if(cb.data==="qmenu"){await quizHome(c);return true;}
+  if(cb.data==="qguide"){await teacherGuide(c);return true;}
+  if(cb.data==="qcreate"){await quizCreateMenu(c);return true;}
+  if(cb.data==="qgroup"){await quizGroupLink(c);return true;}
   if(cb.data==="qfile"){await qmsg(c,Number(c.owner),"📎 Word (.docx) yoki matnli PDF (.pdf) test faylini shu chatga yuboring. Hajmi 8 MB gacha. To‘g‘ri javoblarni qalin yoki * bilan belgilang.",{reply_markup:{inline_keyboard:[[{text:"⬅️ Bosh menyu",callback_data:"qmenu"}]]}});return true;}
   if(cb.data==="qtext"){await qmsg(c,Number(c.owner),"✍️ Savollarni quyidagi namuna kabi nusxalab, shu chatga yuboring. Buyruq kerak emas.\n\nMavzu: Informatika\n1. Kompyuter nima?\nA) Printer\n*B) Hisoblash qurilmasi\nC) Monitor\nD) Sichqoncha\n\n2. ...\n\nTo‘g‘ri javobni * bilan belgilang.",{reply_markup:{inline_keyboard:[[{text:"⬅️ Bosh menyu",callback_data:"qmenu"}]]}});return true;}
   const [action,id,arg,second]=cb.data.split(":"),d=await getDraft(c,id);
@@ -649,7 +652,7 @@ async function customQuizRoute(c,u){
  const t=typeof m.text==="string"?m.text:"";
  if(t.trim()===MENU[12]||/^\/yangitest(?:@\w+)?\s*$/i.test(t)){await quizCreateMenu(c);return true;}
  if(t.trim()===B_GROUP){await quizGroupLink(c);return true;}
- if(t.trim()===B_HELP){await sendQuizMenu(c,Number(c.owner),"1. Test yaratish tugmasini bosing.\n2. Word/PDF yoki matn yuboring.\n3. Javoblarni tekshirib sinf guruhini tanlang.\n4. Natijalarni Testlarim orqali kuzating.\nBot guruhda administrator bo‘lishi kerak.");return true;}
+ if(t.trim()===B_HELP||t.trim()===B_GUIDE){await teacherGuide(c);return true;}
  if(t.trim()===MENU[13]||/^\/testlarim(?:@\w+)?\s*$/i.test(t)){await draftList(c);return true;}
  const manual=t.match(/^\/testmatn(?:@\w+)?(?:\s+|$)/i);
  if(manual){if(!t.slice(manual[0].length).trim()){await sendQuizMenu(c,Number(c.owner),importHelp());return true;}await makeDraft(c,textLines(t,m.entities||[],manual[0].length),"Yangi test",u.update_id);return true;}
@@ -664,7 +667,8 @@ const QTEACH="ustoz_quiz_teachers";
 const TEACH_REPORT="📊 Mening test natijalarim";
 const B_REGISTER="👨‍🏫 O‘qituvchi bo‘lib kirish",B_STUDENT="🎓 O‘quvchiman",B_STATUS="🔄 Ariza holati",B_CANCEL="❌ Bekor qilish",B_GROUP="➕ Botni guruhga qo‘shish",B_HELP="❓ Yordam",B_RESUME="▶️ Testni davom ettirish",B_SHARE="📤 Natijamni ulashish";
 const QSIGN="ustoz_quiz_teacher_signup";
-const teacherKeyboard={keyboard:[[MENU[12],MENU[13]],[TEACH_REPORT],[B_GROUP,B_HELP]],resize_keyboard:true};
+const B_GUIDE="📖 Test bo‘yicha yo‘riqnoma";
+const teacherKeyboard={keyboard:[[MENU[12],MENU[13]],[TEACH_REPORT],[B_GROUP],[B_GUIDE]],resize_keyboard:true};
 const entryKeyboard={keyboard:[[B_REGISTER],[B_STUDENT],[B_HELP]],resize_keyboard:true};
 const pendingKeyboard={keyboard:[[B_STATUS],[B_STUDENT,B_HELP]],resize_keyboard:true};
 const signupKeyboard={keyboard:[[B_CANCEL]],resize_keyboard:true};
@@ -687,7 +691,8 @@ async function sendQuizMenu(c,chat,text){
  return send(c,chat,text);
 }
 async function teacherWelcome(c,row){
- await sendQuizMenu(teacherCtx(c,row),Number(row.user_id),"Assalomu alaykum, "+row.display_name+" ustoz!\n\n✅ O‘qituvchi ruxsatingiz faol.\n\n🧩 Word/PDF yoki matndan test yarating, javoblarni tekshiring, sinf guruhiga yuboring.\n📚 Faqat o‘z testlaringizni ko‘rasiz.\n📊 Natijalarni alohida kuzatasiz.\n\nTest yuboriladigan guruhga o‘zingiz a’zo, bot esa administrator bo‘lishi kerak.");
+ await sendQuizMenu(teacherCtx(c,row),Number(row.user_id),"Assalomu alaykum, "+row.display_name+" ustoz!\n\n✅ O‘qituvchi ruxsatingiz faol.\n\n🧩 Word/PDF yoki matndan test yarating, javoblarni tekshiring, sinf guruhiga yuboring.\n📚 Faqat o‘z testlaringizni ko‘rasiz.\n📊 Natijalarni alohida kuzatasiz.\n\nTest yuboriladigan guruhga o‘zingiz a’zo, bot esa administrator bo‘lishi kerak.\n\n📖 «Test bo‘yicha yo‘riqnoma» tugmasi orqali tayyorlash va yuborish tartibini ko‘ring.");
+ await teacherGuide(teacherCtx(c,row));
 }
 async function teacherRequest(c,m,args){
  const uid=m.from.id,existing=await teacherRow(c,uid);
@@ -714,6 +719,7 @@ async function teacherInfo(c,id){
  const buttons=[];
  if(row.status!=="approved")buttons.push([{text:"✅ Tasdiqlash",callback_data:"teacherok:"+id}]);
  if(row.status!=="blocked")buttons.push([{text:"🚫 Ruxsatni bekor qilish / rad etish",callback_data:"teacherblock:"+id}]);
+ buttons.push([{text:"📊 O‘qituvchi hisoboti",callback_data:"qrpt:a:d:"+id+":0:all:0"}]);
  buttons.push([{text:"⬅️ O‘qituvchilar",callback_data:"teacherlist"}]);
  await qmsg(c,Number(c.owner),row.display_name+(row.subject?"\nFan: "+row.subject:"")+"\nTelegram ID: "+row.user_id+"\n"+status,{reply_markup:{inline_keyboard:buttons}});
 }
@@ -806,7 +812,7 @@ async function signupCallback(c,cb){
  return true;
 }
 async function quizCreateMenu(c){
- await qmsg(c,Number(c.owner),"🧩 Test qanday tayyorlanadi? Quyidan usulni tanlang.",{reply_markup:{inline_keyboard:[[{text:"📄 Word yoki PDF yuklash",callback_data:"qfile"}],[{text:"✍️ Matndan test tuzish",callback_data:"qtext"}],[{text:"📚 Testlarim",callback_data:"qlist"}],[{text:"⬅️ Bosh menyu",callback_data:"qmenu"}]]}});
+ await qmsg(c,Number(c.owner),"🧩 Test qanday tayyorlanadi? Quyidan usulni tanlang.",{reply_markup:{inline_keyboard:[[{text:"📄 Word yoki PDF yuklash",callback_data:"qfile"}],[{text:"✍️ Matndan test tuzish",callback_data:"qtext"}],[{text:"📚 Testlarim",callback_data:"qlist"}],[{text:"📖 Yo‘riqnoma",callback_data:"qguide"}],[{text:"⬅️ Bosh menyu",callback_data:"qmenu"}]]}});
 }
 async function quizGroupLink(c){
  const bot=await tg(c,"getMe");
@@ -828,9 +834,115 @@ async function editAnswerMenu(c,d,index){
  await qmsg(c,Number(c.owner),(index+1)+". "+q[0]+"\n\n"+q[1].map((x,j)=>(j===q[2]?"✅ ":"")+LETTERS[j]+") "+x).join("\n")+"\n\nTo‘g‘ri javobni tanlang.",{reply_markup:{inline_keyboard:[q[1].map((_,j)=>({text:LETTERS[j],callback_data:"qans:"+d.id+":"+index+":"+j})),[{text:"⬅️ Savollar",callback_data:"qeditlist:"+d.id+":"+Math.floor(index/20)}]]}});
 }
 
+
+const REPORT_PERIOD={all:"Barcha vaqt",today:"Bugun",w:"Oxirgi 7 kun",m:"Oxirgi 30 kun"};
+function reportSince(period){
+ if(period==="all")return null;
+ const tz=5*3600000,d=new Date(Date.now()+tz);d.setUTCHours(0,0,0,0);
+ d.setUTCDate(d.getUTCDate()-(period==="w"?6:period==="m"?29:0));
+ return new Date(d.getTime()-tz).toISOString();
+}
+function reportDate(value){
+ const date=new Date(value);if(!Number.isFinite(date.getTime()))return "—";
+ return new Intl.DateTimeFormat("uz-UZ",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(date);
+}
+function publicationTime(post){return Number.isFinite(post?.date)?new Date(post.date*1000).toISOString():now();}
+function reportBtn(text,scope,mode,teacher,cls,period,page=0){
+ return {text,callback_data:["qrpt",scope,mode,teacher||"0",cls||"0",period,page].join(":")};
+}
+async function reportData(c,teacher,cls,period,mode,page=0,limit=6){
+ const result=await table(c,"rpc/ustoz_quiz_activity_report","","POST",{p_owner:Number(c.owner),p_teacher:teacher?Number(teacher):null,p_class:cls||null,p_from:reportSince(period),p_mode:mode,p_offset:page*limit,p_limit:limit});
+ const data=Array.isArray(result)?result[0]:result;
+ if(!data?.summary)throw Error("quiz report unavailable");
+ return data;
+}
+function reportSummary(s,cls){
+ return (cls?"":"🧩 Yaratilgan test loyihalari: "+s.created+"\n")+
+ "📚 E’lon qilingan turli testlar: "+s.tests+"\n"+
+ "📤 Guruhlarga yuborilgan: "+s.publications+" marta"+(s.standard_posts?" (shundan "+s.standard_posts+" ta tayyor test e’loni)":"")+"\n"+
+ "👥 Boshlagan noyob o‘quvchilar: "+s.students+"\n"+
+ "✅ Yakunlagan noyob o‘quvchilar: "+s.finished_students+"\n"+
+ "📝 Boshlangan test ishlashlar: "+s.started_attempts+"\n"+
+ "🏁 Yakunlangan test ishlashlar: "+s.finished_attempts;
+}
+function reportPeriodRows(scope,mode,teacher,cls,period){
+ return [[["all","Barcha"],["today","Bugun"]],[["w","7 kun"],["m","30 kun"]]].map(row=>row.map(([p,label])=>reportBtn((p===period?"✅ ":"")+label,scope,mode,teacher,cls,p,0)));
+}
+function reportNav(scope,mode,teacher,cls,period,page,total,limit){
+ const nav=[];if(page>0)nav.push(reportBtn("⬅️ Oldingi",scope,mode,teacher,cls,period,page-1));
+ if((page+1)*limit<total)nav.push(reportBtn("Keyingi ➡️",scope,mode,teacher,cls,period,page+1));return nav;
+}
+async function reportHome(c,id,scope,period="all"){
+ const teacher=scope==="m"?String(id):null;
+ const r=await reportData(c,teacher,null,period,"overview");
+ const rows=[];
+ if(scope==="a")rows.push([reportBtn("👨‍🏫 O‘qituvchilar bo‘yicha",scope,"t",null,null,period)],[reportBtn("🏫 Sinflar bo‘yicha",scope,"c",null,null,period)]);
+ else rows.push([reportBtn("🏫 Sinflarim bo‘yicha",scope,"c",teacher,null,period)],[{text:"📚 Testlarim",callback_data:"qlist"}]);
+ rows.push([reportBtn("📅 Testlar va sanalar",scope,"d",teacher,null,period)],...reportPeriodRows(scope,"h",teacher,null,period));
+ await qmsg(c,id,(scope==="a"?"📊 MAKTAB TEST HISOBOTI":"📊 MENING TEST HISOBOTIM")+"\n🗓 "+REPORT_PERIOD[period]+"\n\n"+reportSummary(r.summary,null)+"\n\nO‘quvchilar noyob Telegram hisoblari bo‘yicha sanaladi. Test ishlashlar sonida takroriy testlar alohida hisoblanadi.",{reply_markup:{inline_keyboard:rows}});
+}
+async function reportTeachers(c,id,scope,teacher,cls,period,page){
+ const limit=8,r=await reportData(c,teacher,cls,period,"teachers",page,limit),rows=[];
+ let text="👨‍🏫 O‘QITUVCHILAR HISOBOTI"+(cls?" · "+classLabel(cls):"")+"\n🗓 "+REPORT_PERIOD[period]+"\n\n";
+ for(const [i,t] of r.teachers.entries()){
+  text+=(page*limit+i+1)+". "+t.name+(t.subject?" · "+t.subject:"")+"\n"+(cls?"":"   Yaratgan: "+t.created+" | ")+"Yuborgan: "+t.publications+"\n   Ishlagan: "+t.students+" | Yakunlagan: "+t.finished_students+" (noyob)\n   Yakunlangan testlar: "+t.finished_attempts+"\n\n";
+  rows.push([reportBtn("👨‍🏫 "+t.name.slice(0,42)+" · "+t.publications+" e’lon",scope,"d",String(t.id),cls,period)]);
+ }
+ if(!r.teachers.length)text+="O‘qituvchi topilmadi.\n";
+ const nav=reportNav(scope,"t",teacher,cls,period,page,r.teacher_total,limit);if(nav.length)rows.push(nav);
+ rows.push(...reportPeriodRows(scope,"t",teacher,cls,period),[reportBtn("⬅️ Hisobot bosh menyusi",scope,"h",null,null,period)]);
+ await qmsg(c,id,text,{reply_markup:{inline_keyboard:rows}});
+}
+async function reportClasses(c,id,scope,teacher,period,page){
+ const limit=12,r=await reportData(c,teacher,null,period,"classes",page,limit),rows=[];
+ let text="🏫 SINFLAR BO‘YICHA HISOBOT\n🗓 "+REPORT_PERIOD[period]+"\n\n";
+ for(const a of r.classes){text+=classLabel(a.class_code)+" · "+a.publications+" e’lon · "+a.students+" ishlagan · "+a.finished_students+" yakunlagan\n";rows.push([reportBtn("📊 "+classLabel(a.class_code)+" · "+a.publications+" test e’loni",scope,"d",teacher,a.class_code,period)]);}
+ if(!r.classes.length)text+="Bu davrda sinfga test yuborilmagan yoki sinf guruhlari qayd etilmagan.";
+ const nav=reportNav(scope,"c",teacher,null,period,page,r.class_total,limit);if(nav.length)rows.push(nav);
+ rows.push(...reportPeriodRows(scope,"c",teacher,null,period),[reportBtn("⬅️ Hisobot bosh menyusi",scope,"h",null,null,period)]);
+ await qmsg(c,id,text,{reply_markup:{inline_keyboard:rows}});
+}
+async function reportDetails(c,id,scope,teacher,cls,period,page){
+ const limit=6,r=await reportData(c,teacher,cls,period,"assignments",page,limit);
+ let who="";
+ if(teacher){if(String(teacher)===c.owner)who="Mirzaqulov Qobiljon · Informatika";else{const t=await teacherRow(c,teacher);who=t?t.display_name+(t.subject?" · "+t.subject:""):"O‘qituvchi";}}
+ let text="📅 TESTLAR VA SANALAR\n"+(who?who+"\n":"")+(cls?"🏫 "+classLabel(cls)+" sinf\n":"")+"🗓 "+REPORT_PERIOD[period]+"\n\n"+reportSummary(r.summary,cls)+"\n\n";
+ for(const [i,a] of r.assignments.entries()){
+  text+=(page*limit+i+1)+". "+(a.historical?"≈ ":"")+reportDate(a.sent_at)+" · "+classLabel(a.class_code)+"\n👨‍🏫 "+a.teacher_name+(a.teacher_subject?" · "+a.teacher_subject:"")+"\n📚 "+String(a.title).slice(0,150)+" ("+a.question_count+" savol)\n👥 Ishlashni boshlagan: "+a.started+" | ✅ Yakunlagan: "+a.finished+"\n📊 O‘rtacha: "+(a.avg_score==null?"—":a.avg_score+"/"+a.question_count)+"\n\n";
+ }
+ if(!r.assignments.length)text+="Bu tanlov bo‘yicha e’lon qilingan test yo‘q.\n";
+ if(r.assignments.some(a=>a.historical))text+="≈ Eski e’lonlar uchun bazada qayd etilgan sana; yangi e’lonlarda aniq Telegram vaqti.\n";
+ const rows=[];
+ const nav=reportNav(scope,"d",teacher,cls,period,page,r.summary.publications,limit);if(nav.length)rows.push(nav);
+ if(teacher&&!cls)rows.push([reportBtn("🏫 Sinfni tanlash",scope,"c",teacher,null,period)]);
+ if(cls&&!teacher&&scope==="a")rows.push([reportBtn("👨‍🏫 O‘qituvchini tanlash",scope,"t",null,cls,period)]);
+ rows.push(...reportPeriodRows(scope,"d",teacher,cls,period),[reportBtn("⬅️ Hisobot bosh menyusi",scope,"h",null,null,period)]);
+ await qmsg(c,id,text,{reply_markup:{inline_keyboard:rows}});
+}
+async function reportCallback(c,cb){
+ if(!String(cb.data||"").startsWith("qrpt:"))return false;
+ const m=cb.data.match(/^qrpt:([am]):([htcd]):(0|\d{1,16}):(0|(?:1[01]|[1-9])[a-z]):(all|today|w|m):(\d{1,5})$/),id=cb.from?.id;
+ if(!m||!id||cb.message?.chat?.type!=="private"||String(cb.message?.chat?.id)!==String(id)){await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:"Shaxsiy chatda foydalaning.",show_alert:true}).catch(()=>{});return true;}
+ const [,scope,mode,tid,key,period,p]=m;
+ if(scope==="a"&&String(id)!==c.owner||scope==="m"&&String(id)!==c.owner&&(await teacherRow(c,id))?.status!=="approved"){
+  await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:"Bu hisobot uchun ruxsat yo‘q.",show_alert:true}).catch(()=>{});return true;}
+ // Self-service scope can never be changed by editing a callback.
+ const teacher=scope==="m"?String(id):tid==="0"?null:tid,cls=key==="0"?null:key,page=Number(p);
+ if(scope==="m"&&mode==="t"){await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:"Faqat o‘z hisobotingiz mavjud.",show_alert:true}).catch(()=>{});return true;}
+ await tg(c,"answerCallbackQuery",{callback_query_id:cb.id}).catch(()=>{});
+ if(mode==="h")await reportHome(c,id,scope,period);
+ else if(mode==="t")await reportTeachers(c,id,scope,teacher,cls,period,page);
+ else if(mode==="c")await reportClasses(c,id,scope,teacher,period,page);
+ else await reportDetails(c,id,scope,teacher,cls,period,page);return true;
+}
+async function teacherGuide(c){
+ await qmsg(c,Number(c.owner),"📖 TEST YARATISH VA SINFGA YUBORISH YO‘RIQNOMASI\n\n1️⃣ «🧩 Test yaratish» tugmasini bosing. Word (.docx) yoki matnli PDF (.pdf) yuklash, yoki matndan test tuzishni tanlang.\n\n2️⃣ Har savolni raqamlang, A), B), C), D) variantlarini yozing. Word/PDFda to‘g‘ri javobning butun matnini qalin qiling yoki oldiga * qo‘ying. Namuna:\nMavzu: Matematika\n1. 2 + 2 nechaga teng?\nA) 3\n*B) 4\nC) 5\nD) 6\n\n3️⃣ Bot ajratgan javoblarni tekshiring. Xato bo‘lsa «Javoblarni tahrirlash» → savol raqami → to‘g‘ri variant. 1–50 savol, har biriga 60 soniya.\n\n4️⃣ «Sinfni tanlash va yuborish» tugmasini bosing. Sinfni, keyin tegishli Telegram guruhini tanlang. Botni avval guruhga administrator qilib qo‘shing, o‘zingiz ham guruh a’zosi bo‘ling. Guruh administratori botning sinf tanlash tugmasini bosishi kerak.\n\n5️⃣ O‘quvchilar guruhdagi «Testni boshlash» tugmasini bosib ishlaydi. Guruhdagi umumiy natija avtomatik yangilanadi. «Mening test natijalarim» orqali sanalar, sinflar va yakunlaganlar sonini kuzating.",{reply_markup:{inline_keyboard:[[{text:"➕ Botni guruhga qo‘shish",callback_data:"qgroup"}],[{text:"🧩 Test yaratish",callback_data:"qcreate"}],[{text:"⬅️ Bosh menyu",callback_data:"qmenu"}]]}});
+}
+
 async function teacherGateway(c,u){
  const cb=u.callback_query;
  if(cb&&typeof cb.data==="string"){
+  if(await reportCallback(c,cb))return true;
   if(await signupCallback(c,cb))return true;
   const admin=cb.data.match(/^(teacherinfo|teacherok|teacherblock):(\d{1,16})$/),list=cb.data==="teacherlist";
   if(admin||list){
@@ -840,7 +952,7 @@ async function teacherGateway(c,u){
    await tg(c,"answerCallbackQuery",{callback_query_id:cb.id}).catch(()=>{});
    if(list)await teacherList(c);else if(admin[1]==="teacherinfo")await teacherInfo(c,admin[2]);else await teacherDecision(c,admin[2],admin[1]==="teacherok");return true;
   }
-  if(!/^(?:qchoose:|qclass:|qpublish:|qview:|qans:|qreport:|qedit:|qeditlist:|qlist$|qfile$|qtext$|qmenu$)/.test(cb.data))return false;
+  if(!/^(?:qchoose:|qclass:|qpublish:|qview:|qans:|qreport:|qedit:|qeditlist:|qlist$|qfile$|qtext$|qmenu$|qguide$|qcreate$|qgroup$)/.test(cb.data))return false;
   if(cb.message?.chat?.type!=="private"||String(cb.message?.chat?.id)!==String(cb.from?.id))return false;
   if(String(cb.from.id)===c.owner)return customQuizRoute(ownerQuizCtx(c),u);
   const row=await teacherRow(c,cb.from.id);
@@ -851,6 +963,7 @@ async function teacherGateway(c,u){
  if(!m||m.chat?.type!=="private"||String(m.chat?.id)!==String(m.from?.id))return false;
  const t=typeof m.text==="string"?m.text.trim():"",owner=String(m.from.id)===c.owner;
  if(owner){
+  if(t===MENU[11]||/^\/(?:testnatija|natija|hisobot)(?:@\w+)?$/i.test(t)){await reportHome(c,m.from.id,"a");return true;}
   if(t===MENU[14]||/^\/ustozlar(?:@\w+)?$/i.test(t)){await teacherList(c);return true;}
   return customQuizRoute(ownerQuizCtx(c),u);
  }
@@ -866,7 +979,7 @@ async function teacherGateway(c,u){
  if(await signupText(c,m,row,t))return true;
  if(row?.status==="approved"){
   const tc=teacherCtx(c,row);
-  if(t===TEACH_REPORT||/^\/(?:testnatija|natija|meningnatijam)(?:@\w+)?$/i.test(t)){await ownTeacherResults(tc);return true;}
+  if(t===TEACH_REPORT||/^\/(?:testnatija|natija|meningnatijam)(?:@\w+)?$/i.test(t)){await reportHome(c,m.from.id,"m");return true;}
   return customQuizRoute(tc,u);
  }
  if(m.document||t===MENU[12]||t===MENU[13]||/^\/(?:yangitest|testmatn|testlarim|javob)(?:\s|$)/i.test(t)){
