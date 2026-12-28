@@ -159,7 +159,7 @@ async function summary(c,a){
 }
 function groupText(a,stats){
  const b=quizFor(a),n=b.q.length;
- return "📣 DIQQAT, AZIZ O‘QUVCHILAR!\n\n🎓 21-maktab "+(a.teacher_subject?a.teacher_subject+" fani o‘qituvchisi ":a.teacher_name?"o‘qituvchisi ":"informatika fani o‘qituvchisi ")+(a.teacher_name||"Mirzaqulov Qobiljon")+" ustozning "+b.label+" sinfi uchun testi tayyor!\n\n📚 "+(a.quiz_draft_id?"Mavzu: "+b.title:"Takrorlash uchun oxirgi 3 mavzu:\n"+b.topics.map(x=>"• "+x).join("\n"))+"\n\n📝 "+n+" ta savol.\n⏱ Har biriga 60 soniya · Maksimal "+n+" ball.\n💪 Savollarni diqqat bilan o‘qing va mustaqil ishlang.\n\n▶️ Pastdagi tugmani bosing. Testni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+"\n\nHavola 7 kun amal qiladi.";
+ return "📣 DIQQAT, AZIZ O‘QUVCHILAR!\n\n🎓 21-maktab "+(a.teacher_subject?a.teacher_subject+" fani o‘qituvchisi ":a.teacher_name?"o‘qituvchisi ":"informatika fani o‘qituvchisi ")+(a.teacher_name||"Mirzaqulov Qobiljon")+" ustozning "+b.label+" sinfi uchun testi tayyor!\n\n📚 "+(a.quiz_draft_id?"Mavzu: "+b.title:"Takrorlash uchun oxirgi 3 mavzu:\n"+b.topics.map(x=>"• "+x).join("\n"))+"\n\n📝 "+n+" ta savol.\n⏱ Har biriga 60 soniya · Maksimal "+n+" ball.\n💪 Savollarni diqqat bilan o‘qing va mustaqil ishlang.\n\n▶️ Pastdagi tugmani bosing. Testni shaxsiy chatda ishlaysiz; guruhda umumiy natija chiqadi. Shaxsiy natijani xohlasangiz /ulash bilan guruhga yuborasiz.\n\n"+stats+(a.vacation_date?"\n\n🕗 Ta’til testi bugun 20:00 gacha ochiq.":"\n\nHavola 7 kun amal qiladi.");
 }
 function mark(a,username){return {inline_keyboard:[[{text:"▶️ Testni boshlash",url:"https://t.me/"+username+"?start=q"+a.code}]]};}
 async function updateGroup(c,a){
