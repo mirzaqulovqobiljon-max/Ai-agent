@@ -673,7 +673,7 @@ const B_REGISTER="👨‍🏫 O‘qituvchi bo‘lib kirish",B_STUDENT="🎓 O‘
 const QSIGN="ustoz_quiz_teacher_signup";
 const B_GUIDE="📖 Test bo‘yicha yo‘riqnoma";
 const teacherKeyboard={keyboard:[[MENU[12],MENU[13]],[TEACH_REPORT],[B_GROUP],[B_GUIDE]],resize_keyboard:true};
-const entryKeyboard={keyboard:[[B_REGISTER],[B_STUDENT],[B_HELP]],resize_keyboard:true};
+const entryKeyboard={inline_keyboard:[[{text:B_REGISTER,callback_data:"t_entry:teacher"}],[{text:B_STUDENT,callback_data:"t_entry:student"},{text:B_HELP,callback_data:"t_entry:help"}]]};
 const pendingKeyboard={keyboard:[[B_STATUS],[B_STUDENT,B_HELP]],resize_keyboard:true};
 const signupKeyboard={keyboard:[[B_CANCEL]],resize_keyboard:true};
 const studentKeyboard={keyboard:[[B_RESUME],[B_SHARE],[B_REGISTER,B_HELP]],resize_keyboard:true};
@@ -801,12 +801,20 @@ async function signupText(c,m,row,t){
  await completeSignup(c,m,flow.display_name,t);return true;
 }
 async function signupCallback(c,cb){
- if(!/^(?:t_subject:(?:\d+|other)|t_cancel)$/.test(cb.data))return false;
+ if(!/^(?:t_subject:(?:\d+|other)|t_cancel|t_entry:(?:teacher|student|help))$/.test(cb.data))return false;
  const id=cb.from?.id;
  if(cb.message?.chat?.type!=="private"||String(cb.message?.chat?.id)!==String(id)){
   await tg(c,"answerCallbackQuery",{callback_query_id:cb.id,text:"Shaxsiy chatda foydalaning.",show_alert:true}).catch(()=>{});return true;}
  await tg(c,"answerCallbackQuery",{callback_query_id:cb.id}).catch(()=>{});
  const row=await teacherRow(c,id);
+ if(cb.data.startsWith("t_entry:")){
+  const mode=cb.data.split(":")[1];
+  if(mode==="teacher")await startSignup(c,{from:cb.from},row);
+  else if(mode==="student")await signupText(c,{from:cb.from},row,B_STUDENT);
+  else if(row?.status==="approved")await teacherGuide(teacherCtx(c,row));
+  else await entryMenu(c,id,"O‘qituvchi bo‘lsangiz ro‘yxatdan o‘ting. O‘quvchi bo‘lsangiz sinf guruhidagi test tugmasini bosing.");
+  return true;
+ }
  if(cb.data==="t_cancel"){await signupClear(c,id);await showTeacherStatus(c,id,row);return true;}
  if(row){await showTeacherStatus(c,id,row);return true;}
  const flow=await signupRow(c,id);if(!flow?.display_name){await entryMenu(c,id,"Avval ro‘yxatdan o‘tish tugmasini bosing.");return true;}
@@ -975,7 +983,8 @@ async function teacherGateway(c,u){
  if(registration){await teacherRequest(c,m,registration[1]||"");return true;}
  if(/^\/start(?:@\w+)?\s+q[a-f0-9]{32}$/i.test(t)||/^\/(?:davom|ulash)(?:@\w+)?$/i.test(t)||t===B_RESUME||t===B_SHARE)return false;
  const row=await teacherRow(c,m.from.id);
- if(/^\/start(?:@\w+)?$/i.test(t)){
+ if(/^\/start(?:@\w+)?\s+teacher$/i.test(t)){await startSignup(c,m,row);return true;}
+ if(/^\/start(?:@\w+)?(?:\s+[\w-]+)?$/i.test(t)||/^\/(?:menu|help)(?:@\w+)?$/i.test(t)||/^(?:start|boshlash|старт|меню|menu)$/i.test(t)){
   if(row)await showTeacherStatus(c,m.from.id,row);
   else await entryMenu(c,m.from.id);
   return true;
@@ -984,11 +993,14 @@ async function teacherGateway(c,u){
  if(row?.status==="approved"){
   const tc=teacherCtx(c,row);
   if(t===TEACH_REPORT||/^\/(?:testnatija|natija|meningnatijam)(?:@\w+)?$/i.test(t)){await reportHome(c,m.from.id,"m");return true;}
-  return customQuizRoute(tc,u);
+  if(await customQuizRoute(tc,u))return true;
+  if(t){await sendQuizMenu(tc,m.from.id,"🏠 Bosh menyu. Quyidagi tugmalardan foydalaning.");return true;}
+  return false;
  }
  if(m.document||t===MENU[12]||t===MENU[13]||/^\/(?:yangitest|testmatn|testlarim|javob)(?:\s|$)/i.test(t)){
   await showTeacherStatus(c,m.from.id,row);return true;
  }
+ if(t){if(row)await showTeacherStatus(c,m.from.id,row);else await entryMenu(c,m.from.id);return true;}
  return false;
 }
 async function teacherCanPublish(c,group){
